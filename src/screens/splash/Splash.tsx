@@ -5,6 +5,7 @@ import FastImage from '@d11/react-native-fast-image';
 import Video, { VideoRef } from 'react-native-video';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types/authTypes';
+import auth from '@react-native-firebase/auth';
 
 type SplashProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Splash'>;
@@ -18,9 +19,21 @@ export default function Splash({ navigation }: SplashProps) {
     // Restart GIF on mount
     setGifKey(k => k + 1);
 
-    // Navigate to Login after exactly 3 seconds
+    // Check authentication state
+    const checkAuthState = () => {
+      const currentUser = auth().currentUser;
+      if (currentUser) {
+        // User is authenticated, go to Home
+        navigation.replace('Home');
+      } else {
+        // User not authenticated, go to Login
+        navigation.replace('Login');
+      }
+    };
+
+    // Navigate after exactly 3 seconds
     const timer = setTimeout(() => {
-      navigation.replace('Login');
+      checkAuthState();
     }, 3000);
 
     return () => clearTimeout(timer);

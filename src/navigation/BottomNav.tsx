@@ -1,54 +1,55 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, Pressable, Alert } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AuthStackParamList } from '../../types/authTypes';
-import { styles } from './styles';
+import { AuthStackParamList } from '../types/authTypes';
+import { colors, palette } from '../theme';
+import { styles } from './bottomNavStyles';
 
-type NavProp = NativeStackNavigationProp<AuthStackParamList>;
+type RouteName = keyof AuthStackParamList;
+
+type Props = {
+  currentRoute?: string;
+  onNavigate: (route: RouteName) => void;
+};
 
 const items: Array<{
   label: string;
   icon: string;
   color: string;
-  route?: keyof AuthStackParamList;
+  route?: RouteName;
 }> = [
-  { label: 'Home', icon: 'home', color: '#F4EBDC' },
-  { label: 'Wallet', icon: 'wallet', color: '#F1B84A' },
-  { label: 'Games', icon: 'gamepad-variant', color: '#E8622C' },
-  { label: 'Reward', icon: 'trophy', color: '#F4CA6A', route: 'Rewards' },
-  { label: 'Payment', icon: 'credit-card', color: '#4FA3D1' },
-  { label: 'Account', icon: 'account', color: '#E89A45' },
+  { label: 'Home', icon: 'home', color: palette.cream, route: 'Home' },
+  { label: 'Wallet', icon: 'wallet', color: palette.walletIcon, route: 'Wallet' },
+  { label: 'Games', icon: 'gamepad-variant', color: palette.flame, route: 'Games' },
+  { label: 'Reward', icon: 'trophy', color: palette.gold, route: 'Rewards' },
+  { label: 'Account', icon: 'account', color: palette.tangerine, route: 'Account' },
 ];
 
-const BottomNav = () => {
-  const [activeLabel, setActiveLabel] = useState<string>('Reward');
-  const navigation = useNavigation<NavProp>();
-
+const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
   const handlePress = (item: (typeof items)[number]) => {
-    setActiveLabel(item.label);
     if (item.route) {
-      navigation.navigate(item.route);
+      onNavigate(item.route);
     } else {
       Alert.alert('YET TO BE IMPLEMENTED');
     }
   };
 
   return (
-    <View style={styles.bottomBarWrap}>
+    <View style={styles.bottomBarWrap} pointerEvents="box-none">
       <View style={styles.bottomBarBorderTop} />
       <View style={styles.bottomBar}>
         <View style={styles.bottomBarOrnamentLeft} />
         <View style={styles.bottomBarOrnamentRight} />
         {items.map((item) => {
-          const isActive = activeLabel === item.label;
+          const isActive = item.route
+            ? currentRoute === item.route
+            : false;
 
           return (
             <Pressable
               key={item.label}
               onPress={() => handlePress(item)}
-              android_ripple={{ color: 'rgba(244,202,106,0.25)', borderless: true }}
+              android_ripple={{ color: colors.overlay.goldRipple, borderless: true }}
               style={({ pressed }) => [
                 styles.navItem,
                 isActive && styles.activeNavItem,

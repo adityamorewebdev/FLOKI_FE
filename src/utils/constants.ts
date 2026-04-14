@@ -1,9 +1,14 @@
 /**
  * Constants
- * Application-wide constants and configuration
+ * Application-wide constants and configuration.
+ *
+ * UI tokens (COLORS, FONTS, SPACING, BORDER_RADIUS) are thin views over
+ * the global theme in src/theme. Change palette/typography/spacing in
+ * src/theme/* and these exports update automatically.
  */
 
 import { FirebaseErrorMap } from '../types/authTypes';
+import { palette, fontSize, fontWeight, spacing, radii } from '../theme';
 
 // ========================
 // API Configuration
@@ -72,80 +77,80 @@ export const getFirebaseErrorMessage = (errorCode: string): string => {
 
 export const COLORS = {
   // Primary palette
-  primary: '#6C63FF',
-  primaryDark: '#5A52D5',
-  primaryLight: '#8B85FF',
+  primary: palette.indigo,
+  primaryDark: palette.indigoDark,
+  primaryLight: palette.indigoLight,
 
   // Background
-  background: '#0F0F23',
-  surface: '#1A1A2E',
-  surfaceLight: '#25253D',
-  surfaceElevated: '#2D2D4A',
+  background: palette.indigoBg,
+  surface: palette.indigoSurface,
+  surfaceLight: palette.indigoSurfaceAlt,
+  surfaceElevated: palette.indigoSurfaceHi,
 
   // Text
-  textPrimary: '#E8E8F0',
-  textSecondary: '#9090B0',
-  textMuted: '#606080',
-  textOnPrimary: '#FFFFFF',
+  textPrimary: palette.textInk,
+  textSecondary: palette.textDim,
+  textMuted: palette.textFaint,
+  textOnPrimary: palette.white,
 
   // Status
-  error: '#FF6B6B',
-  errorLight: '#FF8A8A',
+  error: palette.errorRed,
+  errorLight: palette.errorRedLight,
   errorBackground: 'rgba(255, 107, 107, 0.1)',
-  success: '#51CF66',
+  success: palette.successGreen,
   successBackground: 'rgba(81, 207, 102, 0.1)',
-  warning: '#FFD43B',
+  warning: palette.warningYellow,
 
   // Borders
-  border: '#2A2A45',
-  borderFocused: '#6C63FF',
-  borderError: '#FF6B6B',
+  border: palette.indigoBorder,
+  borderFocused: palette.indigo,
+  borderError: palette.errorRed,
 
   // Google
-  googleRed: '#DB4437',
-  googleRedDark: '#C23321',
+  googleRed: palette.googleRed,
+  googleRedDark: palette.googleRedDark,
 
   // Misc
-  white: '#FFFFFF',
-  black: '#000000',
+  white: palette.white,
+  black: palette.black,
   transparent: 'transparent',
   overlay: 'rgba(0, 0, 0, 0.5)',
 } as const;
 
 export const FONTS = {
   sizes: {
-    xs: 11,
-    sm: 13,
-    md: 15,
-    lg: 17,
-    xl: 22,
-    xxl: 28,
-    xxxl: 34,
+    xs: fontSize.sm,
+    sm: fontSize.base,
+    md: fontSize.xl,
+    lg: fontSize.xl3,
+    xl: fontSize.xl5,
+    xxl: fontSize.xl7,
+    xxxl: fontSize.xl9,
   },
   weights: {
-    regular: '400' as const,
-    medium: '500' as const,
-    semibold: '600' as const,
-    bold: '700' as const,
-    extrabold: '800' as const,
+    regular: fontWeight.regular,
+    medium: fontWeight.medium,
+    semibold: fontWeight.semibold,
+    bold: fontWeight.bold,
+    extrabold: fontWeight.extrabold,
   },
 } as const;
 
 export const SPACING = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  xxxl: 32,
+  xs: spacing.sm,
+  sm: spacing.base,
+  md: spacing.xl,
+  lg: spacing.xl3,
+  xl: spacing.xl5,
+  xxl: spacing.xl6,
+  xxxl: spacing.xl8,
   xxxxl: 40,
 } as const;
 
 export const BORDER_RADIUS = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  full: 50,
+  sm: radii.md,
+  md: radii.xl - 6,
+  lg: radii.xl - 2,
+  xl: radii.xl2 - 2,
+  full: radii.xl4,
 } as const;

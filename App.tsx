@@ -1,6 +1,6 @@
 import React from 'react';
-import RewardsScreen from './src/screens/rewards-screen/RewardsScreen';
+import AppNavigator from './src/navigation/AppNavigator';
 
 export default function App(): React.JSX.Element {
-  return <RewardsScreen />;
+  return <AppNavigator />;
 }

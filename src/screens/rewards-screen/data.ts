@@ -1,0 +1,11 @@
+import { RewardItem } from './types';
+
+export const rewards: RewardItem[] = [
+  { day: 'Day 1', amount: '266.9 BONK', active: true, locked: false },
+  { day: 'Day 2', amount: '326.21 BONK', locked: true },
+  { day: 'Day 3', amount: '385.53 BONK', locked: true },
+  { day: 'Day 4', amount: '444.84 BONK', locked: true },
+  { day: 'Day 5', amount: '504.15 BONK', locked: true },
+  { day: 'Day 6', amount: '563.47 BONK', locked: true },
+  { day: 'Day 7', amount: '622.78 BONK', locked: true },
+];

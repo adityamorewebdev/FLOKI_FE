@@ -169,16 +169,10 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         setSuccessMessage('Account created successfully! 🎉');
-        Alert.alert(
-          'Registration Successful',
-          'Your account has been created. You can now log in.',
-          [
-            {
-              text: 'Go to Login',
-              onPress: () => navigation.navigate('Login'),
-            },
-          ],
-        );
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Rewards' }],
+        });
       }
     } catch (error: any) {
       setApiError(error.message || 'Registration failed. Please try again.');
@@ -214,8 +208,10 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         setSuccessMessage('Signed in with Google successfully! 🎉');
-        Alert.alert('Success', 'You are now signed in with Google!');
-        // Navigate to Home or main app screen
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Rewards' }],
+        });
       }
     } catch (error: any) {
       setApiError(error.message || 'Google Sign-In failed. Please try again.');

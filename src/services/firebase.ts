@@ -1,22 +1,36 @@
 /**
- * Firebase Service
- * Handles all Firebase Authentication operations
- * - Email/Password signup & login
- * - Google Sign-In
- * - Error message mapping
+ * Firebase service layer
+ * Handles Firebase Authentication and Google Sign-In
  */
 
-import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { getFirebaseErrorMessage } from '../utils/constants';
+import auth, {FirebaseAuthTypes} from '@react-native-firebase/auth';
+import {
+  GoogleSignin,
+  type SignInResponse,
+} from '@react-native-google-signin/google-signin';
+import {getFirebaseErrorMessage} from '../utils/constants';
+
+// ========================
+// Google Sign-In Config
+// ========================
+
+/**
+ * Configure Google Sign-In
+ * Must be called once on app startup
+ */
+export const configureGoogleSignIn = (webClientId: string): void => {
+  GoogleSignin.configure({
+    webClientId,
+    offlineAccess: false,
+  });
+};
 
 // ========================
 // Email/Password Auth
 // ========================
 
 /**
- * Create a new user with email and password in Firebase
- * @returns Firebase User object
+ * Sign up with email/password
  */
 export const firebaseSignUp = async (
   email: string,
@@ -24,7 +38,7 @@ export const firebaseSignUp = async (
 ): Promise<FirebaseAuthTypes.User> => {
   try {
     const userCredential = await auth().createUserWithEmailAndPassword(
-      email,
+      email.trim(),
       password,
     );
     return userCredential.user;
@@ -34,8 +48,7 @@ export const firebaseSignUp = async (
 };
 
 /**
- * Sign in an existing user with email and password
- * @returns Firebase User object
+ * Sign in with email/password
  */
 export const firebaseSignIn = async (
   email: string,
@@ -43,7 +56,7 @@ export const firebaseSignIn = async (
 ): Promise<FirebaseAuthTypes.User> => {
   try {
     const userCredential = await auth().signInWithEmailAndPassword(
-      email,
+      email.trim(),
       password,
     );
     return userCredential.user;
@@ -52,20 +65,12 @@ export const firebaseSignIn = async (
   }
 };
 
-// ========================
-// Google Sign-In
-// ========================
+const getGoogleIdToken = (response: SignInResponse): string => {
+  if ('data' in response) {
+    return response.data?.idToken ?? '';
+  }
 
-/**
- * Configure Google Sign-In
- * Call this once during app initialization
- * @param webClientId - Web client ID from Firebase Console
- */
-export const configureGoogleSignIn = (webClientId: string): void => {
-  GoogleSignin.configure({
-    webClientId,
-    offlineAccess: true,
-  });
+  return '';
 };
 
 /**
@@ -76,31 +81,25 @@ export const configureGoogleSignIn = (webClientId: string): void => {
 export const firebaseGoogleSignIn =
   async (): Promise<FirebaseAuthTypes.User> => {
     try {
-      // Check if play services are available
       await GoogleSignin.hasPlayServices({
         showPlayServicesUpdateDialog: true,
       });
 
-      // Get the user's Google credentials
       const response = await GoogleSignin.signIn();
-      const googleIdToken =
-        response.idToken || (response as any).data?.idToken || '';
+      const googleIdToken = getGoogleIdToken(response);
 
       if (!googleIdToken) {
         throw new Error('Google Sign-In failed: No ID token returned');
       }
 
-      // Create a Firebase credential with the Google ID token
       const googleCredential =
         auth.GoogleAuthProvider.credential(googleIdToken);
 
-      // Sign in to Firebase with the Google credential
       const userCredential = await auth().signInWithCredential(
         googleCredential,
       );
       return userCredential.user;
     } catch (error: any) {
-      // Handle specific Google Sign-In errors
       if (error.code === 'SIGN_IN_CANCELLED') {
         throw new Error('Google Sign-In was cancelled');
       }
@@ -111,7 +110,6 @@ export const firebaseGoogleSignIn =
         throw new Error('Google Play Services is not available on this device');
       }
 
-      // Firebase auth errors
       if (error.code && error.code.startsWith('auth/')) {
         throw new Error(getFirebaseErrorMessage(error.code));
       }
@@ -149,16 +147,14 @@ export const getFreshFirebaseIdToken = async (
  */
 export const firebaseSignOut = async (): Promise<void> => {
   try {
-    // Sign out from Google if signed in with Google
     try {
       await GoogleSignin.signOut();
     } catch {
       // Ignore if not signed in with Google
     }
 
-    // Sign out from Firebase
     await auth().signOut();
-  } catch (error: any) {
+  } catch {
     throw new Error('Failed to sign out. Please try again.');
   }
 };

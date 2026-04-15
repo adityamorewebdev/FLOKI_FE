@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { RewardItem } from '../../screens/rewards-screen/types';
+import { RewardItem } from '../../screens/rewards-screen/RewardScreenStyles';
 import RewardCard from './RewardCard';
 import { styles } from './styles';
 

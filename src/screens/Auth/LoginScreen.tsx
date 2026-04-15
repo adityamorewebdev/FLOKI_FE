@@ -130,7 +130,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         showSuccessToast(`Welcome back, ${response.user?.name}! 🎉`);
-        navigation.replace('Home');
       }
     } catch (error: any) {
       setApiError(error.message || 'Login failed. Please try again.');
@@ -165,7 +164,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         showSuccessToast(`Welcome, ${response.user?.name}! 🎉`);
-        navigation.replace('Home');
       }
     } catch (error: any) {
       setApiError(error.message || 'Google Sign-In failed. Please try again.');

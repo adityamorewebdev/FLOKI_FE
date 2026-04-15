@@ -20,7 +20,6 @@ const items: Array<{
 }> = [
   { label: 'Home', icon: 'home', color: palette.cream, route: 'Home' },
   { label: 'Wallet', icon: 'wallet', color: palette.walletIcon, route: 'Wallet' },
-  { label: 'Games', icon: 'gamepad-variant', color: palette.flame, route: 'Games' },
   { label: 'Reward', icon: 'trophy', color: palette.gold, route: 'Rewards' },
   { label: 'Account', icon: 'account', color: palette.tangerine, route: 'Account' },
 ];

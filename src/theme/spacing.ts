@@ -1,0 +1,31 @@
+export const spacing = {
+  none: 0,
+  xs: 2,
+  sm: 4,
+  md: 6,
+  base: 8,
+  lg: 10,
+  xl: 12,
+  xl2: 14,
+  xl3: 16,
+  xl4: 18,
+  xl5: 20,
+  xl6: 24,
+  xl7: 28,
+  xl8: 32,
+} as const;
+
+export const radii = {
+  none: 0,
+  xs: 3,
+  sm: 5,
+  md: 8,
+  base: 10,
+  lg: 14,
+  xl: 18,
+  xl2: 22,
+  xl3: 28,
+  xl4: 50,
+  pill: 9999,
+  circle: 9999,
+} as const;

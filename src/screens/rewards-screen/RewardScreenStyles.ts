@@ -3,4 +3,4 @@ export type RewardItem = {
   amount: string;
   locked?: boolean;
   active?: boolean;
-};d
+};

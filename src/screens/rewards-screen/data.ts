@@ -1,4 +1,4 @@
-import { RewardItem } from './types';
+import { RewardItem } from './RewardScreenStyles';
 
 export const rewards: RewardItem[] = [
   { day: 'Day 1', amount: '266.9 BONK', active: true, locked: false },

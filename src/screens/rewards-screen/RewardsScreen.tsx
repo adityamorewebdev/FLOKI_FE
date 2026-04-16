@@ -3,7 +3,7 @@ import { SafeAreaView, View, ScrollView } from 'react-native';
 import TopBanner from '../../components/rewards-screen/TopBanner';
 import CenterHero from '../../components/rewards-screen/CenterHero';
 import RewardGrid from '../../components/rewards-screen/RewardGrid';
-import { rewards } from './Data';
+import { rewards } from './data';
 import { styles } from '../../components/rewards-screen/styles';
 
 const RewardsScreen = () => {

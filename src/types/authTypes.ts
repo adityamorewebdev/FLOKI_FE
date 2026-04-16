@@ -56,7 +56,6 @@ export type AuthStackParamList = {
   Register: undefined;
   Home: undefined;
   Wallet: undefined;
-  Games: undefined;
   Rewards: undefined;
   Account: undefined;
 };

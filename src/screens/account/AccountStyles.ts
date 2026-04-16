@@ -56,15 +56,22 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
+    paddingTop: 64,
     paddingBottom: 120,
   },
 
-  // Menu button row (no topbar background)
-  menuRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingTop: spacing.xl4,
-    paddingHorizontal: spacing.xl3,
+  // Screen root wraps ScrollView + overlay + menu button
+  screenRoot: {
+    flex: 1,
+  },
+
+  // Single menu toggle button (positioned above overlay)
+  menuBtnContainer: {
+    position: 'absolute',
+    top: spacing.xl4,
+    right: spacing.xl3,
+    zIndex: 10,
+    elevation: 10,
   },
   topIconBtn: {
     width: 40,

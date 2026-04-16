@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './HomeStyles';
 
@@ -8,15 +8,15 @@ const TopHeader: React.FC = () => {
     <View style={styles.statusRow}>
       {/* Floki Pill */}
       <View style={styles.statusPill}>
-        <Text style={styles.statusMain}>0,0000000000</Text>
+        <Text style={styles.statusMain}>0,0000</Text>
         <Text style={styles.statusAccent}>FLOKI</Text>
-        <Text style={{ fontSize: 16 }}>⚡</Text>
+        <Text style={styles.statusPillIcon}>⚡</Text>
       </View>
 
       {/* Gem Pill */}
       <View style={styles.statusPill}>
-        <Text style={{ fontSize: 16 }}>💎</Text>
-        <Text style={styles.statusMain}>336.755.798.92</Text>
+        <Text style={styles.statusPillIcon}>💎</Text>
+        <Text style={styles.statusMain}>336.755</Text>
       </View>
 
       {/* Avatar Chip */}

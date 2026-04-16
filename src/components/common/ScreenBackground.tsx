@@ -1,5 +1,6 @@
 import React from 'react';
-import { ImageBackground, StyleSheet, ImageBackgroundProps } from 'react-native';
+import { ImageBackground, ImageBackgroundProps } from 'react-native';
+import { styles } from './ScreenBackgroundStyles';
 
 type Props = {
   children: React.ReactNode;
@@ -17,11 +18,5 @@ const ScreenBackground = ({ children, style }: Props) => {
     </ImageBackground>
   );
 };
-
-const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
-});
 
 export default ScreenBackground;

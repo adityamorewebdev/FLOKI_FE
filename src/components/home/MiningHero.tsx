@@ -1,44 +1,102 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, View, Text, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { styles, COLORS } from './HomeStyles';
+import { styles } from './HomeStyles';
+
+const coinStackImage = require('../../assets/images/coin-stack.png');
+const startCoinImage = require('../../assets/images/start-coin.png');
+
+const formatTime = (seconds: number) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
 
 const MiningHero: React.FC = () => {
+  const startScale = useRef(new Animated.Value(1)).current;
+  const timerScale = useRef(new Animated.Value(1)).current;
+  const timerAnim = useRef<Animated.CompositeAnimation | null>(null);
+  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(startScale, { toValue: 1.05, duration: 900, useNativeDriver: true }),
+        Animated.timing(startScale, { toValue: 1.0, duration: 900, useNativeDriver: true }),
+      ]),
+    ).start();
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+      if (timerAnim.current) {
+        timerAnim.current.stop();
+      }
+    };
+  }, [startScale]);
+
+  const startTimer = () => {
+    if (timerRef.current) {
+      return;
+    }
+
+    setTimerSeconds(59 * 60 + 21);
+
+    timerAnim.current = Animated.loop(
+      Animated.sequence([
+        Animated.timing(timerScale, { toValue: 1.08, duration: 800, useNativeDriver: true }),
+        Animated.timing(timerScale, { toValue: 1.0, duration: 800, useNativeDriver: true }),
+      ]),
+    );
+    timerAnim.current.start();
+
+    timerRef.current = setInterval(() => {
+      setTimerSeconds((prev) => {
+        if (prev === null || prev <= 1) {
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+          if (timerAnim.current) {
+            timerAnim.current.stop();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
   return (
     <View style={styles.miningWrap}>
       <View style={styles.coinField}>
         {/* Floating Elements (Approximate positions from CSS) */}
-        <View style={[styles.floatingCoin, { width: 34, height: 22, top: 78, left: 42, transform: [{ rotate: '-28deg' }] }]} />
-        <View style={[styles.floatingCoin, { width: 30, height: 30, top: 92, right: 40 }]} />
-        <View style={[styles.floatingCoin, { width: 24, height: 16, top: 148, right: 16, transform: [{ rotate: '28deg' }] }]} />
-        <View style={[styles.floatingCoin, { width: 26, height: 18, bottom: 102, left: 26, transform: [{ rotate: '18deg' }] }]} />
-        <View style={[styles.floatingCoin, { width: 36, height: 24, bottom: 120, right: 28, transform: [{ rotate: '-26deg' }] }]} />
-        <View style={[styles.floatingCoin, { width: 18, height: 18, bottom: 170, left: 8 }]} />
-
-        {/* Floating Dots */}
-        <View style={[styles.floatingDot, { top: 96, left: 82 }]} />
-        <View style={[styles.floatingDot, { top: 142, right: 80, width: 10, height: 10, borderRadius: 5 }]} />
-        <View style={[styles.floatingDot, { bottom: 118, right: 70, width: 6, height: 6, borderRadius: 3 }]} />
-        <View style={[styles.floatingDot, { bottom: 156, left: 74 }]} />
+        <FastImage source={coinStackImage} style={styles.floatingCoinA} resizeMode={FastImage.resizeMode.contain} />
+        <FastImage source={coinStackImage} style={styles.floatingCoinB} resizeMode={FastImage.resizeMode.contain} />
+        <FastImage source={coinStackImage} style={styles.floatingCoinC} resizeMode={FastImage.resizeMode.contain} />
+        <FastImage source={coinStackImage} style={styles.floatingCoinD} resizeMode={FastImage.resizeMode.contain} />
+        <FastImage source={coinStackImage} style={styles.floatingCoinE} resizeMode={FastImage.resizeMode.contain} />
 
         {/* Orbital Ring & Glow */}
-        <View style={styles.orbitalRing}>
-          <Text style={styles.runeText}>
-            ᚠ ᚱ ᚢ ᚦ ᚨ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛟ
-          </Text>
-        </View>
-        <View style={styles.centerGlow} />
+        <View style={styles.orbitalRing} />
 
         {/* Start Coin */}
-        <View style={styles.startCoin}>
-          <FastImage
-            source={{ uri: 'https://storage.googleapis.com/banani-generated-images/generated-images/441f6b96-59ed-459f-b737-4b6164a52f60.jpg' }}
-            style={styles.mascot}
-            resizeMode={FastImage.resizeMode.contain}
-          />
-          <Text style={styles.startTitle}>START MINING</Text>
-          <Text style={styles.startTime}>00:59:21</Text>
-        </View>
+        <Pressable onPress={startTimer} style={styles.startCoinPress}>
+          <Animated.View style={[styles.startCoin, { transform: [{ scale: startScale }] }]}>
+            <FastImage
+              source={startCoinImage}
+              style={styles.startCoinImage}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          </Animated.View>
+        </Pressable>
+        {timerSeconds !== null && (
+          <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
+            {formatTime(timerSeconds)}
+          </Animated.Text>
+        )}
       </View>
 
       <Text style={styles.tapCopy}>Tap to earn rewards</Text>

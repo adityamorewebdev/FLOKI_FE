@@ -1,26 +1,23 @@
 import { StyleSheet } from 'react-native';
-import { palette, fontSize, fontWeight, spacing } from '../../theme';
+import { spacing } from '../../theme';
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
   },
-  container: {
+  scroll: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  scrollContent: {
     paddingHorizontal: spacing.xl6,
+    paddingTop: spacing.xl8 + spacing.xl,
+    paddingBottom: 140,
   },
-  title: {
-    fontSize: fontSize.xl7,
-    fontWeight: fontWeight.black,
-    color: palette.placeholderTitle,
-    marginBottom: spacing.base,
+  section: {
+    marginBottom: spacing.xl8,
   },
-  subtitle: {
-    fontSize: fontSize.lg,
-    color: palette.placeholderSub,
-    textAlign: 'center',
+  sectionTight: {
+    marginBottom: spacing.xl6,
   },
 });

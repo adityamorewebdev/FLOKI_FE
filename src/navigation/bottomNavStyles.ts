@@ -1,7 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { colors, fontSize, fontWeight, letterSpacing, radii, shadows, spacing } from '../theme';
+import { colors, fontSize, fontWeight, letterSpacing, palette, radii, shadows, spacing } from '../theme';
 
 export const styles = StyleSheet.create({
+  navPressed: {
+    opacity: 0.75,
+  },
   bottomBarWrap: {
     position: 'absolute',
     left: 0,
@@ -117,5 +120,38 @@ export const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontWeight: fontWeight.extrabold,
     letterSpacing: letterSpacing.tight,
+  },
+  floatingActionPill: {
+    position: 'absolute',
+    bottom: 88,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: colors.brand.gold,
+    borderWidth: 1.5,
+    borderColor: colors.border.goldAccent,
+    shadowColor: palette.black,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  boostPill: {
+    left: 14,
+  },
+  giftPill: {
+    right: 14,
+  },
+  floatingActionPressable: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  floatingActionIcon: {
+    fontSize: 36,
+    color: colors.text.onGold,
   },
 });

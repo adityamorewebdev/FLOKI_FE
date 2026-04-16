@@ -1,8 +1,9 @@
 // FLOKI_FE\src\screens\splash\Splash.tsx
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import Video, { VideoRef } from 'react-native-video';
+import { styles } from './SplashStyles';
 
 const SPLASH_MIN_DURATION_MS = 3000;
 
@@ -45,18 +46,3 @@ export default function Splash({ onComplete }: SplashProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'black',
-  },
-  media: {
-    width: '100%',
-    height: '100%',
-  },
-  hidden: {
-    width: 0,
-    height: 0,
-  },
-});

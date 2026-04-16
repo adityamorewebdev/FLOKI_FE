@@ -17,23 +17,6 @@ import { PROFILE_COLORS, styles } from './AccountStyles';
 const AVATAR_URI =
   'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2F6ca6c04b-5186-44b1-b149-96084d349959?alt=media&token=09df017e-c0c3-45d4-b28e-0ec4a31d61fc';
 
-type StatCardProps = {
-  icon: string;
-  iconColor: string;
-  number: string;
-  label?: string;
-};
-
-const StatCard: React.FC<StatCardProps> = ({ icon, iconColor, number, label }) => (
-  <Pressable style={styles.statCard}>
-    <MaterialCommunityIcons name={icon} size={22} color={iconColor} />
-    <View style={styles.statCopy}>
-      <Text style={styles.statNumber}>{number}</Text>
-      {label ? <Text style={styles.statLabel}>{label}</Text> : null}
-    </View>
-  </Pressable>
-);
-
 type ActivityRowProps = {
   icon: string;
   variant: 'blue' | 'red';
@@ -101,28 +84,6 @@ const AccountScreen: React.FC = () => {
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor={PROFILE_COLORS.topbarBg} />
 
-        <View style={styles.topbar}>
-          <Pressable
-            style={[styles.topIconBtn, { marginLeft: 'auto' }]}
-            accessibilityLabel="Menu"
-            hitSlop={12}
-            onPress={handleSettingsPress}
-          >
-            <LottieView
-              ref={menuLottieRef}
-              source={MENU_LOTTIE}
-              style={styles.menuLottie}
-              loop={false}
-              autoPlay={false}
-              colorFilters={[
-                { keypath: 'Upper', color: PROFILE_COLORS.gold },
-                { keypath: 'Center', color: PROFILE_COLORS.gold },
-                { keypath: 'Buttom', color: PROFILE_COLORS.gold },
-              ]}
-            />
-          </Pressable>
-        </View>
-
         <Menu visible={menuVisible} onClose={() => setMenuVisible(false)} />
 
         <ScrollView
@@ -130,6 +91,28 @@ const AccountScreen: React.FC = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <View style={styles.menuRow}>
+            <Pressable
+              style={styles.topIconBtn}
+              accessibilityLabel="Menu"
+              hitSlop={12}
+              onPress={handleSettingsPress}
+            >
+              <LottieView
+                ref={menuLottieRef}
+                source={MENU_LOTTIE}
+                style={styles.menuLottie}
+                loop={false}
+                autoPlay={false}
+                colorFilters={[
+                  { keypath: 'Upper', color: PROFILE_COLORS.gold },
+                  { keypath: 'Center', color: PROFILE_COLORS.gold },
+                  { keypath: 'Buttom', color: PROFILE_COLORS.gold },
+                ]}
+              />
+            </Pressable>
+          </View>
+
           <View style={styles.content}>
             <View style={styles.profileHero}>
               <View style={styles.heroFrameOuter} />
@@ -145,17 +128,6 @@ const AccountScreen: React.FC = () => {
               </View>
               <Text style={styles.playerName}>Aditya More</Text>
               <Text style={styles.playerRank}>ANCIENT MASTER</Text>
-            </View>
-
-            <View style={styles.statsRow}>
-              <StatCard icon="trophy" iconColor={PROFILE_COLORS.gold} number="128" label="Wins" />
-              <StatCard
-                icon="sword-cross"
-                iconColor={PROFILE_COLORS.cyanBright}
-                number="452"
-                label="Battles"
-              />
-              <StatCard icon="medal" iconColor={PROFILE_COLORS.gold} number="Lvl 42" />
             </View>
 
             <Pressable style={styles.sectionCard}>

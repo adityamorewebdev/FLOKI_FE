@@ -10,31 +10,16 @@ const TelegramBanner: React.FC = () => {
 
         <View style={styles.telegramBrand}>
           <Text style={styles.bitcoinMark}>₿</Text>
-          
-          <View style={{ flex: 1 }}>
-            <Text style={styles.telegramName}>BIT BY BIT MINERS</Text>
-            
-            <View style={styles.actionCard}>
-              <View style={styles.actionItem}>
-                <Text>🚀</Text>
-                <Text style={styles.actionText}>Boost</Text>
-              </View>
-              <View style={styles.actionItem}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>1</Text>
-                </View>
-                <Text>🎁</Text>
-                <Text style={styles.actionText}>Rewards</Text>
-              </View>
-            </View>
 
-            <Text style={styles.telegramSub}>
+          <View style={styles.telegramBrandBody}>
+            <Text style={styles.telegramName}>BIT BY BIT MINERS</Text>
+            <Text style={[styles.telegramSub, styles.telegramSubMargin]}>
               DIGITAL SOLUTIONS FOR CRYPTO MINING
             </Text>
           </View>
 
           <View style={styles.telegramBadge}>
-            <Text style={{ fontSize: 24, color: 'white' }}>✈</Text>
+            <Text style={styles.telegramBadgeIcon}>✈</Text>
           </View>
         </View>
 

@@ -27,6 +27,7 @@ import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import BottomNav from './BottomNav';
 import ScreenBackground from '../components/common/ScreenBackground';
+import { styles } from './appNavigatorStyles';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 

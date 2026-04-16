@@ -1,10 +1,10 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './HomeStyles';
 
 /**
- * DecorativeFrame now serves as the background layer 
+ * DecorativeFrame now serves as the background layer
  * with the stone texture and ambient glow as per the new design.
  */
 const DecorativeFrame: React.FC = () => {
@@ -19,7 +19,5 @@ const DecorativeFrame: React.FC = () => {
     </View>
   );
 };
-
-import { StyleSheet } from 'react-native';
 
 export default DecorativeFrame;

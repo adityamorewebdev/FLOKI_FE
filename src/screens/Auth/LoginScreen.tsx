@@ -43,6 +43,7 @@ import {
 } from '../../services/firebase';
 import { loginUser, googleAuthUser } from '../../services/authService';
 import styles from './LoginStyles';
+import { palette } from '../../theme';
 
 type LoginScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -130,7 +131,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         showSuccessToast(`Welcome back, ${response.user?.name}! 🎉`);
-        navigation.replace('Home');
       }
     } catch (error: any) {
       setApiError(error.message || 'Login failed. Please try again.');
@@ -165,7 +165,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       if (response.success) {
         showSuccessToast(`Welcome, ${response.user?.name}! 🎉`);
-        navigation.replace('Home');
       }
     } catch (error: any) {
       setApiError(error.message || 'Google Sign-In failed. Please try again.');
@@ -187,7 +186,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#0F0F23" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.indigoBg} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.safeArea}

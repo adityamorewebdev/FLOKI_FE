@@ -36,6 +36,7 @@ import {
 } from '../../services/firebase';
 import { registerUser, googleAuthUser } from '../../services/authService';
 import styles from './RegisterStyles';
+import { palette } from '../../theme';
 
 type RegisterScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'>;
@@ -238,7 +239,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#0F0F23" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.indigoBg} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.safeArea}

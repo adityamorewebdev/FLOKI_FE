@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Pressable, Alert } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View, Text, Pressable, Alert } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AuthStackParamList } from '../types/authTypes';
 import { colors, palette } from '../theme';
@@ -20,12 +20,28 @@ const items: Array<{
 }> = [
   { label: 'Home', icon: 'home', color: palette.cream, route: 'Home' },
   { label: 'Wallet', icon: 'wallet', color: palette.walletIcon, route: 'Wallet' },
-  { label: 'Games', icon: 'gamepad-variant', color: palette.flame, route: 'Games' },
   { label: 'Reward', icon: 'trophy', color: palette.gold, route: 'Rewards' },
   { label: 'Account', icon: 'account', color: palette.tangerine, route: 'Account' },
 ];
 
 const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
+  const boostScale = useRef(new Animated.Value(1)).current;
+  const giftScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const loopAnim = (anim: Animated.Value) => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(anim, { toValue: 1.08, duration: 750, useNativeDriver: true }),
+          Animated.timing(anim, { toValue: 1.0, duration: 750, useNativeDriver: true }),
+        ]),
+      ).start();
+    };
+
+    loopAnim(boostScale);
+    loopAnim(giftScale);
+  }, [boostScale, giftScale]);
+
   const handlePress = (item: (typeof items)[number]) => {
     if (item.route) {
       onNavigate(item.route);
@@ -36,6 +52,28 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
 
   return (
     <View style={styles.bottomBarWrap} pointerEvents="box-none">
+      {currentRoute === 'Home' && (
+        <>
+          <Animated.View style={[styles.floatingActionPill, styles.boostPill, { transform: [{ scale: boostScale }] }]}>
+            <Pressable
+              onPress={() => Alert.alert('Boost action')}
+              android_ripple={{ color: colors.overlay.pressedRipple, borderless: true }}
+              style={styles.floatingActionPressable}
+            >
+              <Text style={styles.floatingActionIcon}>🚀</Text>
+            </Pressable>
+          </Animated.View>
+          <Animated.View style={[styles.floatingActionPill, styles.giftPill, { transform: [{ scale: giftScale }] }]}>
+            <Pressable
+              onPress={() => Alert.alert('Gift action')}
+              android_ripple={{ color: colors.overlay.pressedRipple, borderless: true }}
+              style={styles.floatingActionPressable}
+            >
+              <Text style={styles.floatingActionIcon}>🎁</Text>
+            </Pressable>
+          </Animated.View>
+        </>
+      )}
       <View style={styles.bottomBarBorderTop} />
       <View style={styles.bottomBar}>
         <View style={styles.bottomBarOrnamentLeft} />
@@ -53,7 +91,7 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
               style={({ pressed }) => [
                 styles.navItem,
                 isActive && styles.activeNavItem,
-                pressed && { opacity: 0.75 },
+                pressed && styles.navPressed,
               ]}
             >
               {isActive ? (

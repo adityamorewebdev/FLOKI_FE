@@ -18,13 +18,13 @@ export const styles = StyleSheet.create({
     position: 'relative',
   },
   stoneBg: {
-    ...StyleSheet.absoluteFillObject,
+    // ...StyleSheet.absoluteFillObject,
     width: '100%',
     height: '100%',
     opacity: 0.42,
   },
   ambientGlow: {
-    ...StyleSheet.absoluteFillObject,
+    // ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.overlay.scrim,
   },
   contentLayer: {
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     zIndex: 2,
   },
   scrollContent: {
-    paddingBottom: spacing.xl5,
+    paddingBottom: 120,
   },
 
   // TopBar / Status Row
@@ -87,11 +87,11 @@ export const styles = StyleSheet.create({
   ctaRow: {
     flexDirection: 'row',
     gap: spacing.xl,
-    marginBottom: spacing.xl4,
+    
   },
   goldCard: {
     flex: 1,
-    minHeight: 132,
+    minHeight: 72,
     borderRadius: radii.xl,
     padding: spacing.xl3,
     position: 'relative',
@@ -124,19 +124,19 @@ export const styles = StyleSheet.create({
   // Mining Area
   miningWrap: {
     alignItems: 'center',
-    marginTop: spacing.xs,
+    // marginTop: spacing.xs,
   },
   coinField: {
     width: '100%',
-    height: 356,
+    height: 320,
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
   },
   orbitalRing: {
     position: 'absolute',
-    width: 292,
-    height: 292,
+    width: 251,
+    height: 251,
     borderRadius: 146,
     borderWidth: 2,
     borderColor: colors.overlay.sunFaint,
@@ -162,18 +162,38 @@ export const styles = StyleSheet.create({
     width: 218,
     height: 218,
     borderRadius: 109,
-    backgroundColor: colors.coin.body,
+    backgroundColor: colors.brand.gold,
     borderWidth: 6,
-    borderColor: colors.coin.rim,
+    borderColor: colors.border.gold,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl6 - 2,
+    overflow: 'hidden',
     zIndex: 2,
+  },
+  startCoinImage: {
+    borderRadius: 99,
+    width: 188,
+    height: 188,
+  },
+  continueBadge: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border.goldBright,
+    backgroundColor: colors.overlay.goldSoft,
+    color: colors.text.onGold,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   mascot: {
     width: 88,
     height: 88,
-    marginBottom: spacing.base,
+    // marginBottom: spacing.base,
   },
   startTitle: {
     fontSize: fontSize.xl4,
@@ -186,8 +206,17 @@ export const styles = StyleSheet.create({
     color: palette.startInkAlt,
     marginTop: spacing.sm,
   },
+  timerText: {
+    marginTop: spacing.base,
+    marginBottom: spacing.sm,
+    fontSize: fontSize.xl2,
+    fontWeight: fontWeight.extrabold,
+    color: colors.brand.gold,
+    textAlign: 'center',
+    letterSpacing: letterSpacing.wide,
+  },
   tapCopy: {
-    marginBottom: spacing.xl3,
+    marginBottom: spacing.xl2,
     fontSize: fontSize.xl,
     fontWeight: fontWeight.semibold,
     color: colors.text.accent,
@@ -253,7 +282,7 @@ export const styles = StyleSheet.create({
     padding: spacing.xl3,
     position: 'relative',
     overflow: 'hidden',
-    marginBottom: spacing.xl5,
+    marginBottom: spacing.xl3,
   },
   telegramInner: {
     alignItems: 'center',
@@ -298,6 +327,19 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  telegramTab: {
+    borderRadius: radii.xl2,
+    backgroundColor: colors.overlay.goldTab,
+    borderWidth: 1,
+    borderColor: colors.border.goldBright,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    marginRight: spacing.base,
+  },
+  actionIcon: {
+    fontSize: 18,
+    marginRight: spacing.sm,
+  },
   telegramLink: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.bold,
@@ -332,5 +374,237 @@ export const styles = StyleSheet.create({
     color: colors.text.inverse,
     fontSize: fontSize.xs,
     fontWeight: fontWeight.extrabold,
+  },
+
+  // PromoCards local styles (moved from PromoCards.tsx)
+  promoCardPress: {
+    flex: 1,
+  },
+  multiplierBg: {
+    backgroundColor: colors.brand.gold,
+  },
+  speedBg: {
+    backgroundColor: colors.brand.goldBright,
+  },
+  promoIcon: {
+    fontSize: 44,
+    color: palette.promoIconInk,
+  },
+  promoIconSmall: {
+    fontSize: 38,
+    color: palette.promoIconInk,
+  },
+  goldCardTitleTight: {
+    marginBottom: spacing.xs,
+  },
+  cardMutedTextSm: {
+    fontSize: fontSize.sm,
+  },
+
+  // Upgrade Multiplier Modal
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay.modalScrim,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl3,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.background.surface,
+    borderWidth: 1,
+    borderColor: colors.border.goldLight,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.xl3,
+    paddingTop: spacing.xl4,
+    paddingBottom: spacing.xl3,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xl,
+  },
+  modalHeaderSpacer: {
+    width: 44,
+    height: 44,
+  },
+  modalTitle: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: fontSize.xl6,
+    fontWeight: fontWeight.bold,
+    color: colors.brand.gold,
+  },
+  modalCloseBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border.goldLight,
+    backgroundColor: colors.background.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCloseTxt: {
+    fontSize: fontSize.xl5,
+    fontWeight: fontWeight.bold,
+    color: colors.brand.gold,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+    fontSize: fontSize.xl2,
+    color: colors.text.primary,
+    marginTop: spacing.lg,
+    marginBottom: spacing.xl3,
+    paddingHorizontal: spacing.base,
+  },
+  orbitalWrap: {
+    height: 320,
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orbitalGlow: {
+    position: 'absolute',
+    width: 260,
+    height: 260,
+    borderRadius: radii.pill,
+    backgroundColor: colors.overlay.centerGlow,
+  },
+  orbitalRingCircle: {
+    position: 'absolute',
+    width: 240,
+    height: 240,
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    borderColor: colors.overlay.sunFaint,
+  },
+  multiplierBubble: {
+    position: 'absolute',
+    width: 64,
+    height: 64,
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    borderColor: colors.border.goldLight,
+    backgroundColor: colors.background.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  multiplierBubbleText: {
+    fontSize: fontSize.xl3,
+    fontWeight: fontWeight.bold,
+    color: colors.brand.gold,
+  },
+  bubbleTop: {
+    top: 4,
+    alignSelf: 'center',
+  },
+  bubbleLeft: {
+    left: 10,
+    top: 92,
+  },
+  bubbleRight: {
+    right: 10,
+    top: 100,
+  },
+  bubbleBottomLeft: {
+    left: 18,
+    bottom: 24,
+  },
+  bubbleBottomRight: {
+    right: 18,
+    bottom: 18,
+  },
+  gemCore: {
+    width: 140,
+    height: 140,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.overlay.goldSoft,
+  },
+  gemImage: {
+    width: 108,
+    height: 108,
+  },
+  upgradeBtn: {
+    alignSelf: 'center',
+    minWidth: 180,
+    minHeight: 48,
+    marginTop: spacing.xl2,
+    paddingHorizontal: spacing.xl5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.brand.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  upgradeBtnText: {
+    fontSize: fontSize.xl3,
+    fontWeight: fontWeight.bold,
+    color: colors.text.onGold,
+    letterSpacing: letterSpacing.snug,
+  },
+
+  // TopHeader inline → moved
+  statusPillIcon: {
+    fontSize: fontSize.xl2,
+  },
+
+  // TelegramBanner inline → moved
+  telegramBrandBody: {
+    flex: 1,
+  },
+  telegramSubMargin: {
+    marginTop: spacing.sm,
+  },
+  telegramBadgeIcon: {
+    fontSize: fontSize.xl6,
+    color: colors.text.inverse,
+  },
+
+  // MiningHero floating coins + press wrap
+  startCoinPress: {
+    zIndex: 2,
+  },
+  floatingCoinA: {
+    width: 67,
+    height: 42,
+    top: 58,
+    left: 72,
+    position: 'absolute',
+    transform: [{ rotate: '-28deg' }],
+  },
+  floatingCoinB: {
+    width: 50,
+    height: 42,
+    top: 92,
+    right: 40,
+    position: 'absolute',
+  },
+  floatingCoinC: {
+    width: 46,
+    height: 38,
+    bottom: 72,
+    left: 66,
+    position: 'absolute',
+    transform: [{ rotate: '18deg' }],
+  },
+  floatingCoinD: {
+    width: 56,
+    height: 44,
+    bottom: 80,
+    right: 53,
+    position: 'absolute',
+    transform: [{ rotate: '-26deg' }],
+  },
+  floatingCoinE: {
+    width: 35,
+    height: 38,
+    bottom: 170,
+    left: 28,
+    position: 'absolute',
   },
 });

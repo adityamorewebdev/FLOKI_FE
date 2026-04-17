@@ -1,106 +1,50 @@
 import React, { useRef, useState } from 'react';
 import {
-  Image,
   Pressable,
   SafeAreaView,
-  ScrollView,
   StatusBar,
-  Text,
   View,
 } from 'react-native';
 import LottieView from 'lottie-react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ScreenBackground from '../../components/common/ScreenBackground';
 import Menu from '../../components/account/Menu';
 import { PROFILE_COLORS, styles } from './AccountStyles';
 
-const AVATAR_URI =
-  'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2F6ca6c04b-5186-44b1-b149-96084d349959?alt=media&token=09df017e-c0c3-45d4-b28e-0ec4a31d61fc';
-
 const MENU_LOTTIE = require('../../assets/animations/Menu - Open and close.lottie');
-
-type ActivityRowProps = {
-  icon: string;
-  variant: 'blue' | 'red';
-  heading: string;
-  time: string;
-  value: string;
-  positive: boolean;
-  divider?: boolean;
-};
-
-const ActivityRow: React.FC<ActivityRowProps> = ({
-  icon,
-  variant,
-  heading,
-  time,
-  value,
-  positive,
-  divider,
-}) => (
-  <Pressable style={[styles.activityRow, divider && styles.activityRowDivider]}>
-    <View style={styles.activityLeft}>
-      <View
-        style={[
-          styles.activityIcon,
-          variant === 'blue' ? styles.activityIconBlue : styles.activityIconRed,
-        ]}
-      >
-        <MaterialCommunityIcons
-          name={icon}
-          size={22}
-          color={variant === 'blue' ? PROFILE_COLORS.cyanBright : PROFILE_COLORS.redSoft}
-        />
-      </View>
-      <View style={styles.activityCopy}>
-        <Text style={styles.activityHeading} numberOfLines={1}>
-          {heading}
-        </Text>
-        <Text style={styles.activityTime}>{time}</Text>
-      </View>
-    </View>
-    <Text
-      style={[
-        styles.activityValue,
-        positive ? styles.activityValuePos : styles.activityValueNeg,
-      ]}
-    >
-      {value}
-    </Text>
-  </Pressable>
-);
+const MENU_OPEN_START_FRAME = 0;
+const MENU_OPEN_END_FRAME = 60;
+const MENU_CLOSE_START_FRAME = 85;
+const MENU_CLOSE_END_FRAME = 136;
 
 const AccountScreen: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const lottieRef = useRef<LottieView>(null);
-  const directionRef = useRef<'open' | 'close' | null>(null);
+
+  const openMenu = () => {
+    setMenuVisible(true);
+    lottieRef.current?.play(MENU_OPEN_START_FRAME, MENU_OPEN_END_FRAME);
+  };
+
+  const closeMenu = () => {
+    setMenuVisible(false);
+    lottieRef.current?.play(MENU_CLOSE_START_FRAME, MENU_CLOSE_END_FRAME);
+  };
 
   const toggleMenu = () => {
     if (menuVisible) {
-      directionRef.current = 'close';
-      lottieRef.current?.play(-1, 0);
-    } else {
-      directionRef.current = 'open';
-      setMenuVisible(true);
-      lottieRef.current?.play(0, -1);
+      closeMenu();
+      return;
     }
-  };
-
-  const handleAnimationFinish = (cancelled?: boolean) => {
-    if (cancelled) return;
-    if (directionRef.current === 'close') {
-      setMenuVisible(false);
-    }
-    directionRef.current = null;
+    openMenu();
   };
 
   return (
-    <ScreenBackground>
+    <ScreenBackground variant="account">
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor={PROFILE_COLORS.topbarBg} />
 
         <View style={styles.screenRoot}>
-          <ScrollView
+          {/* <ScrollView
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
@@ -168,6 +112,8 @@ const AccountScreen: React.FC = () => {
                   </View>
                 </View>
                 <Pressable style={styles.boostBtn} accessibilityRole="button">
+                  <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+                  <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
                   <Text style={styles.boostBtnText}>BOOST</Text>
                 </Pressable>
               </Pressable>
@@ -196,8 +142,8 @@ const AccountScreen: React.FC = () => {
               </View>
             </View>
           </ScrollView>
-
-          <Menu visible={menuVisible} onClose={toggleMenu} />
+ */}
+          <Menu visible={menuVisible} onClose={closeMenu} />
 
           <View style={styles.menuBtnContainer} pointerEvents="box-none">
             <Pressable
@@ -207,19 +153,20 @@ const AccountScreen: React.FC = () => {
               accessibilityRole="button"
               hitSlop={12}
             >
-              <LottieView
-                ref={lottieRef}
-                source={MENU_LOTTIE}
-                style={styles.menuLottie}
-                autoPlay={false}
-                loop={false}
-                onAnimationFinish={handleAnimationFinish}
-                colorFilters={[
-                  { keypath: 'Upper', color: PROFILE_COLORS.gold },
-                  { keypath: 'Center', color: PROFILE_COLORS.gold },
-                  { keypath: 'Buttom', color: PROFILE_COLORS.gold },
-                ]}
-              />
+              <View pointerEvents="none">
+                <LottieView
+                  ref={lottieRef}
+                  source={MENU_LOTTIE}
+                  style={styles.menuLottie}
+                  autoPlay={false}
+                  loop={false}
+                  colorFilters={[
+                    { keypath: 'Upper', color: PROFILE_COLORS.gold },
+                    { keypath: 'Center', color: PROFILE_COLORS.gold },
+                    { keypath: 'Buttom', color: PROFILE_COLORS.gold },
+                  ]}
+                />
+              </View>
             </Pressable>
           </View>
         </View>

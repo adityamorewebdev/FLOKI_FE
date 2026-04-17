@@ -7,14 +7,10 @@ const StatsGrid: React.FC = () => {
     <View style={styles.statsGrid}>
       {/* Daily Earnings */}
       <View style={styles.statCard}>
-        <Text style={styles.statLabel}>Current Earnings</Text>
-        <Text style={styles.statValue}>$12.58</Text>
       </View>
 
       {/* Status */}
       <View style={styles.statCard}>
-        <Text style={styles.statLabel}>Mining Status</Text>
-        <Text style={[styles.statValue, styles.successValue]}>Active</Text>
       </View>
     </View>
   );

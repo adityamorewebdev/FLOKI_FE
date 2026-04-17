@@ -22,12 +22,12 @@ import RewardsScreen from '../screens/rewards-screen/RewardsScreen';
 import HomeScreen from '../screens/home/HomeScreen';
 import WalletScreen from '../screens/wallet/WalletScreen';
 import AccountScreen from '../screens/account/AccountScreen';
+import MenuScreen from '../screens/menu/MenuScreen';
 import Splash from '../screens/splash/Splash';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import BottomNav from './BottomNav';
 import ScreenBackground from '../components/common/ScreenBackground';
-import { styles } from './appNavigatorStyles';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -58,6 +58,7 @@ const MainStack: React.FC = () => (
     <Stack.Screen name="Wallet" component={WalletScreen} />
     <Stack.Screen name="Rewards" component={RewardsScreen} />
     <Stack.Screen name="Account" component={AccountScreen} />
+    <Stack.Screen name="Menu" component={MenuScreen} />
   </Stack.Navigator>
 );
 

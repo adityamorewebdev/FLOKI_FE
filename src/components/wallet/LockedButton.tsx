@@ -19,6 +19,8 @@ const LockedButton: React.FC<Props> = ({ label = 'Locked', onPress }) => {
       {({ pressed }) => (
         <Shimmer style={styles.lockedBtnShadowWrap}>
           <View style={[styles.lockedBtn, pressed && styles.lockedBtnPressed]}>
+            <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+            <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
             <MaterialCommunityIcons
               name="lock"
               size={20}

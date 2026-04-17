@@ -8,26 +8,23 @@
 
 import React, { useState, useCallback } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
   StatusBar,
   TouchableOpacity,
-  Alert,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList, FormErrors } from '../../types/authTypes';
 import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
 import {
   validateName,
   validateEmail,
   validatePassword,
   validateConfirmPassword,
-  isRegisterFormValid,
 } from '../../utils/validators';
 import {
   firebaseSignUp,
@@ -35,8 +32,8 @@ import {
   getFreshFirebaseIdToken,
 } from '../../services/firebase';
 import { registerUser, googleAuthUser } from '../../services/authService';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import styles from './RegisterStyles';
-import { palette } from '../../theme';
 
 type RegisterScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'>;
@@ -44,7 +41,7 @@ type RegisterScreenProps = {
 
 const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   // === Form State ===
-  const [name, setName] = useState('');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -61,9 +58,9 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   // Input Handlers
   // ========================
 
-  /** Handle name input — only allow alphabets and spaces */
-  const handleNameChange = useCallback((text: string) => {
-    setName(text);
+  /** Handle full name input */
+  const handleFullNameChange = useCallback((text: string) => {
+    setFullName(text);
     setApiError('');
     setErrors(prev => ({ ...prev, name: validateName(text) }));
   }, []);
@@ -133,7 +130,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     });
 
     // Validate all fields
-    const nameErr = validateName(name);
+    const nameErr = validateName(fullName);
     const emailErr = validateEmail(email);
     const passErr = validatePassword(password);
     const confirmPassErr = validateConfirmPassword(password, confirmPassword);
@@ -146,7 +143,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     });
 
     // Check if form is valid
-    if (!isRegisterFormValid(name, email, password, confirmPassword)) {
+    if (nameErr || emailErr || passErr || confirmPassErr) {
       return;
     }
 
@@ -163,7 +160,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
       // Step 3: Store user in MongoDB via backend
       const response = await registerUser(
-        name.trim(),
+        fullName.trim(),
         email.toLowerCase().trim(),
         idToken,
       );
@@ -225,157 +222,215 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   // Derived State
   // ========================
 
-  const isFormValid = isRegisterFormValid(
-    name,
-    email,
-    password,
-    confirmPassword,
-  );
+  const isFormValid =
+    !validateName(fullName) &&
+    !validateEmail(email) &&
+    !validatePassword(password) &&
+    !validateConfirmPassword(password, confirmPassword);
   const isAnyLoading = loading || googleLoading;
+  const isPrimaryDisabled = !isFormValid || isAnyLoading;
 
   // ========================
   // Render
   // ========================
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={palette.indigoBg} />
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#020617" />
+
+      {/* Background layers */}
+      <View pointerEvents="none" style={styles.bgLayer1} />
+      <View pointerEvents="none" style={styles.bgLayer2} />
+
+      {/* Soft golden glows */}
+      <View pointerEvents="none" style={styles.glowTopRight} />
+      <View pointerEvents="none" style={styles.glowBottomLeft} />
+
+      {/* Decorative diagonal streaks */}
+      <View pointerEvents="none" style={styles.line1} />
+      <View pointerEvents="none" style={styles.line2} />
+      <View pointerEvents="none" style={styles.line3} />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.safeArea}
+        style={styles.flex1}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View style={styles.headerContainer}>
-            <Text style={styles.headerAccent}>GET STARTED</Text>
-            <Text style={styles.headerTitle}>Create Account</Text>
-            <Text style={styles.headerSubtitle}>
-              Sign up to start your journey with Floki
-            </Text>
-          </View>
+          {/* Glass card */}
+          <View style={styles.glassCard}>
+            <View style={styles.innerHighlight} />
+            <View pointerEvents="none" style={styles.innerBorder} />
+            <View
+              pointerEvents="none"
+              style={[styles.corner, styles.cornerTopLeft]}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.corner, styles.cornerTopRight]}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.corner, styles.cornerBottomLeft]}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.corner, styles.cornerBottomRight]}
+            />
 
-          {/* Error Alert */}
-          {apiError ? (
-            <View style={styles.errorAlert}>
-              <Text style={styles.errorAlertIcon}>❌</Text>
-              <Text style={styles.errorAlertText}>{apiError}</Text>
+            {/* Header */}
+            <View style={styles.headerContainer}>
+              <Text style={styles.headerAccent}>GET STARTED</Text>
+              <Text style={styles.headerTitle}>Create Account</Text>
+              <Text style={styles.headerSubtitle}>
+                Sign up to start your journey with Floki
+              </Text>
             </View>
-          ) : null}
 
-          {/* Success Alert */}
-          {successMessage ? (
-            <View style={styles.successAlert}>
-              <Text style={styles.successAlertIcon}>✅</Text>
-              <Text style={styles.successAlertText}>{successMessage}</Text>
+            {/* Error Alert */}
+            {apiError ? (
+              <View style={styles.errorAlert}>
+                <Text style={styles.errorAlertIcon}>❌</Text>
+                <Text style={styles.errorAlertText}>{apiError}</Text>
+              </View>
+            ) : null}
+
+            {/* Success Alert */}
+            {successMessage ? (
+              <View style={styles.successAlert}>
+                <Text style={styles.successAlertIcon}>✅</Text>
+                <Text style={styles.successAlertText}>{successMessage}</Text>
+              </View>
+            ) : null}
+
+            {/* Registration Form */}
+            <View style={styles.formContainer}>
+              {/* Full Name Input */}
+              <CustomInput
+                label="Full Name"
+                placeholder="Enter your full name"
+                value={fullName}
+                onChangeText={handleFullNameChange}
+                onBlur={() => handleBlur('name')}
+                error={errors.name}
+                touched={touched.name}
+                autoCapitalize="words"
+                autoCorrect={false}
+                autoComplete="name"
+                editable={!isAnyLoading}
+              />
+
+              {/* Email Input — LOWERCASE ENFORCED */}
+              <CustomInput
+                label="Email Address"
+                placeholder="enter your email"
+                value={email}
+                onChangeText={handleEmailChange}
+                onBlur={() => handleBlur('email')}
+                error={errors.email}
+                touched={touched.email}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                editable={!isAnyLoading}
+              />
+
+              {/* Password Input */}
+              <CustomInput
+                label="Password"
+                placeholder="Create a strong password"
+                value={password}
+                onChangeText={handlePasswordChange}
+                onBlur={() => handleBlur('password')}
+                error={errors.password}
+                touched={touched.password}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isAnyLoading}
+              />
+
+              {/* Confirm Password Input */}
+              <CustomInput
+                label="Confirm Password"
+                placeholder="Re-enter your password"
+                value={confirmPassword}
+                onChangeText={handleConfirmPasswordChange}
+                onBlur={() => handleBlur('confirmPassword')}
+                error={errors.confirmPassword}
+                touched={touched.confirmPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isAnyLoading}
+              />
             </View>
-          ) : null}
 
-          {/* Registration Form */}
-          <View style={styles.formContainer}>
-            {/* Name Input */}
-            <CustomInput
-              label="Full Name"
-              placeholder="Enter your full name"
-              value={name}
-              onChangeText={handleNameChange}
-              onBlur={() => handleBlur('name')}
-              error={errors.name}
-              touched={touched.name}
-              autoCapitalize="words"
-              autoCorrect={false}
-              editable={!isAnyLoading}
-            />
-
-            {/* Email Input — LOWERCASE ENFORCED */}
-            <CustomInput
-              label="Email Address"
-              placeholder="enter your email"
-              value={email}
-              onChangeText={handleEmailChange}
-              onBlur={() => handleBlur('email')}
-              error={errors.email}
-              touched={touched.email}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              editable={!isAnyLoading}
-            />
-
-            {/* Password Input */}
-            <CustomInput
-              label="Password"
-              placeholder="Create a strong password"
-              value={password}
-              onChangeText={handlePasswordChange}
-              onBlur={() => handleBlur('password')}
-              error={errors.password}
-              touched={touched.password}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!isAnyLoading}
-            />
-
-            {/* Confirm Password Input */}
-            <CustomInput
-              label="Confirm Password"
-              placeholder="Re-enter your password"
-              value={confirmPassword}
-              onChangeText={handleConfirmPasswordChange}
-              onBlur={() => handleBlur('confirmPassword')}
-              error={errors.confirmPassword}
-              touched={touched.confirmPassword}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!isAnyLoading}
-            />
-          </View>
-
-          {/* Register Button */}
-          <CustomButton
-            title="Create Account"
-            onPress={handleRegister}
-            loading={loading}
-            disabled={!isFormValid || isAnyLoading}
-            variant="primary"
-          />
-
-          {/* Divider */}
-          <View style={styles.dividerContainer}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          {/* Google Sign-In Button */}
-          <CustomButton
-            title="Continue with Google"
-            onPress={handleGoogleSignIn}
-            loading={googleLoading}
-            disabled={isAnyLoading}
-            variant="google"
-            icon={<Text style={styles.googleIcon}>G</Text>}
-          />
-
-          {/* Footer — Navigate to Login */}
-          <View style={styles.footerContainer}>
-            <Text style={styles.footerText}>Already have an account?</Text>
+            {/* Register Button — solid gold */}
             <TouchableOpacity
-              onPress={() => navigation.navigate('Login')}
-              disabled={isAnyLoading}
+              activeOpacity={0.85}
+              onPress={handleRegister}
+              disabled={isPrimaryDisabled}
+              style={[
+                styles.registerButton,
+                isPrimaryDisabled && styles.registerButtonDisabled,
+              ]}
             >
-              <Text style={styles.footerLink}>Log In</Text>
+              {loading ? (
+                <ActivityIndicator size="small" color="#0A0F1C" />
+              ) : (
+                <Text style={styles.registerButtonText}>Create Account</Text>
+              )}
             </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.dividerContainer}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>Sign up with</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            {/* Google Sign-In Button */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleGoogleSignIn}
+              disabled={isAnyLoading}
+              style={[
+                styles.googleButton,
+                isAnyLoading && styles.googleButtonDisabled,
+              ]}
+            >
+              <View style={styles.googleButtonCore}>
+                {googleLoading ? (
+                  <ActivityIndicator size="small" color="#E6C86A" />
+                ) : (
+                  <MaterialCommunityIcons
+                    name="google"
+                    size={26}
+                    color="#FFFFFF"
+                  />
+                )}
+              </View>
+            </TouchableOpacity>
+
+            {/* Footer — Navigate to Login */}
+            <View style={styles.footerContainer}>
+              <Text style={styles.footerText}>Already have an account?</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Login')}
+                disabled={isAnyLoading}
+              >
+                <Text style={styles.footerLink}>Log In</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 

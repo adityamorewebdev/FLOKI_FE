@@ -13,7 +13,7 @@ const WalletScreen: React.FC = () => {
   const [status, setStatus] = useState<TxStatus>('paid');
 
   return (
-    <ScreenBackground>
+    <ScreenBackground variant="wallet">
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor={palette.shadow} />
         <ScrollView
@@ -21,23 +21,23 @@ const WalletScreen: React.FC = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
           <View style={styles.section}>
-            <TotalEarningsCard amount="0.00" />
+            {/* <TotalEarningsCard amount="0.00" /> */}
           </View>
 
           <View style={styles.sectionTight}>
-            <LockedButton />
+            {/* <LockedButton /> */}
           </View>
 
           <View style={styles.section}>
-            <DragonHoardBanner />
+            {/* <DragonHoardBanner /> */}
           </View>
 
           <View style={styles.sectionTight}>
-            <StatusTabs value={status} onChange={setStatus} />
+            {/* <StatusTabs value={status} onChange={setStatus} /> */}
           </View>
 
           <View style={styles.section}>
-            <TransactionHistory isEmpty />
+            {/* <TransactionHistory isEmpty /> */}
           </View>
         </ScrollView>
       </SafeAreaView>

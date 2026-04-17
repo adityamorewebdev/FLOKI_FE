@@ -81,6 +81,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
       <View style={tabStyles.rail}>
         {TABS.map((tab, index) => {
           const isActive = state.index === index;
+          const isCenter = tab.name === 'Rewards';
 
           const onPress = () => {
             const event = navigation.emit({

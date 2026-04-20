@@ -1,0 +1,56 @@
+export const premiumColors = {
+  ink: '#020617',
+  night: '#030814',
+  navy: '#040B1A',
+  deepNavy: '#071226',
+  blueBlack: '#0B1833',
+  panel: 'rgba(4, 11, 26, 0.82)',
+  panelSoft: 'rgba(7, 18, 38, 0.74)',
+  panelLift: 'rgba(11, 24, 51, 0.72)',
+  panelHighlight: 'rgba(255, 255, 255, 0.045)',
+  gold: '#D4AF37',
+  goldMuted: '#C89B2B',
+  goldLight: '#E6C86A',
+  goldDeep: '#B8860B',
+  goldInk: '#271905',
+  text: '#F7EBC4',
+  textSoft: 'rgba(247, 235, 196, 0.78)',
+  textMuted: 'rgba(226, 213, 176, 0.62)',
+  hairline: 'rgba(230, 200, 106, 0.22)',
+  hairlineStrong: 'rgba(230, 200, 106, 0.42)',
+  glow: 'rgba(212, 175, 55, 0.16)',
+  glowStrong: 'rgba(230, 200, 106, 0.24)',
+  glowSoft: 'rgba(200, 155, 43, 0.1)',
+  shadow: 'rgba(0, 0, 0, 0.45)',
+} as const;
+
+export const premiumButtons = {
+  primary: {
+    backgroundColor: premiumColors.goldMuted,
+    borderColor: 'rgba(230, 200, 106, 0.72)',
+    shadowColor: premiumColors.gold,
+    shadowOpacity: 0.34,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
+  },
+  primaryHighlight: {
+    backgroundColor: 'rgba(255, 238, 166, 0.2)',
+  },
+  primaryBase: {
+    backgroundColor: 'rgba(184, 134, 11, 0.7)',
+  },
+  secondary: {
+    backgroundColor: premiumColors.panel,
+    borderColor: premiumColors.hairline,
+  },
+  active: {
+    backgroundColor: premiumColors.goldMuted,
+    borderColor: 'rgba(230, 200, 106, 0.78)',
+    shadowColor: premiumColors.gold,
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+} as const;

@@ -1,21 +1,20 @@
 import React from 'react';
-import { ImageBackground, ImageBackgroundProps } from 'react-native';
-import { styles } from './ScreenBackgroundStyles';
+import { StyleProp, ViewStyle } from 'react-native';
+import PremiumScreenBackground, {
+  PremiumBackgroundVariant,
+} from './PremiumScreenBackground';
 
 type Props = {
   children: React.ReactNode;
-  style?: ImageBackgroundProps['style'];
+  style?: StyleProp<ViewStyle>;
+  variant?: PremiumBackgroundVariant;
 };
 
-const ScreenBackground = ({ children, style }: Props) => {
+const ScreenBackground = ({ children, style, variant = 'account' }: Props) => {
   return (
-    <ImageBackground
-      source={require('../../assets/images/global-background.jpg')}
-      resizeMode="repeat"
-      style={[styles.background, style]}
-    >
+    <PremiumScreenBackground style={style} variant={variant}>
       {children}
-    </ImageBackground>
+    </PremiumScreenBackground>
   );
 };
 

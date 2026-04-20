@@ -1,4 +1,5 @@
 export { palette, colors, COLORS } from './colors';
+export { premiumColors, premiumButtons } from './premiumTheme';
 export { fontSize, fontWeight, lineHeight, letterSpacing } from './typography';
 export { spacing, radii } from './spacing';
 export { shadows } from './shadows';

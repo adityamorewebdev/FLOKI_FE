@@ -1,91 +1,66 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  Easing,
-  LayoutChangeEvent,
-  StyleProp,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
-import { styles } from './ShimmerStyles';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {Animated, Easing, StyleProp, View, ViewStyle} from 'react-native';
+import {styles as shimmerStyles} from './ShimmerStyles';
 
-const DEFAULT_DURATION = 2200;
-const DEFAULT_BAND_WIDTH = 70;
-const DEFAULT_ROTATE = '18deg';
-
-type ShimmerProps = {
+type Props = {
+  children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  children: React.ReactNode;
   duration?: number;
-  bandWidth?: number;
-  rotate?: string;
-  active?: boolean;
 };
 
-/**
- * Reusable shimmer overlay. Wrap any card or button to get a sweeping
- * highlight band across its surface while the screen is focused.
- */
-const Shimmer: React.FC<ShimmerProps> = ({
-  style,
-  children,
-  duration = DEFAULT_DURATION,
-  bandWidth = DEFAULT_BAND_WIDTH,
-  rotate = DEFAULT_ROTATE,
-  active = true,
-}) => {
-  const isFocused = useIsFocused();
-  const progress = useRef(new Animated.Value(0)).current;
-  const [width, setWidth] = useState(0);
+const Shimmer: React.FC<Props> = ({children, style, duration = 2200}) => {
+  const [layout, setLayout] = useState({width: 0, height: 0});
+  const translateX = useRef(new Animated.Value(-120)).current;
 
   useEffect(() => {
-    if (!active || !isFocused || width === 0) {
+    if (layout.width <= 0) {
       return;
     }
-    progress.setValue(0);
-    const anim = Animated.loop(
-      Animated.timing(progress, {
-        toValue: 1,
+
+    const animation = Animated.loop(
+      Animated.timing(translateX, {
+        toValue: layout.width + 120,
         duration,
         easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
-    anim.start();
-    return () => anim.stop();
-  }, [active, isFocused, width, progress, duration]);
 
-  const onLayout = (e: LayoutChangeEvent) => {
-    const w = e.nativeEvent.layout.width;
-    if (w !== width) {
-      setWidth(w);
-    }
-  };
+    translateX.setValue(-120);
+    animation.start();
 
-  const translateX = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-bandWidth, width + bandWidth],
-  });
+    return () => {
+      animation.stop();
+      translateX.stopAnimation();
+    };
+  }, [duration, layout.width, translateX]);
+
+  const bandStyle = useMemo(
+    () => [
+      shimmerStyles.band,
+      {
+        top: -layout.height * 0.35,
+        bottom: -layout.height * 0.35,
+        transform: [{translateX}, {rotate: '18deg'}],
+      },
+    ],
+    [layout.height, translateX],
+  );
 
   return (
-    <View style={[style, styles.clip]} onLayout={onLayout}>
+    <View
+      style={[style, shimmerStyles.clip]}
+      onLayout={event => setLayout(event.nativeEvent.layout)}>
       {children}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Animated.View
-          style={[
-            styles.band,
-            { transform: [{ translateX }, { rotate }] },
-          ]}
-        >
-          <View style={[styles.bar, styles.edge]} />
-          <View style={[styles.bar, styles.soft]} />
-          <View style={[styles.bar, styles.core]} />
-          <View style={[styles.bar, styles.soft]} />
-          <View style={[styles.bar, styles.edge]} />
+      {layout.width > 0 ? (
+        <Animated.View pointerEvents="none" style={bandStyle}>
+          <View style={[shimmerStyles.bar, shimmerStyles.edge]} />
+          <View style={[shimmerStyles.bar, shimmerStyles.soft]} />
+          <View style={[shimmerStyles.bar, shimmerStyles.core]} />
+          <View style={[shimmerStyles.bar, shimmerStyles.soft]} />
+          <View style={[shimmerStyles.bar, shimmerStyles.edge]} />
         </Animated.View>
-      </View>
+      ) : null}
     </View>
   );
 };

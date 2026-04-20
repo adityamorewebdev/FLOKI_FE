@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Animated,
-  Dimensions,
 } from 'react-native';
 import { styles } from './UpgradeMiningModal.styles';
 import Shimmer from '../common/Shimmer';

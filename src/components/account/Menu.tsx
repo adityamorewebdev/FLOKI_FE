@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { MENU_COLORS, styles } from './MenuStyles';
 import ConfirmModal from '../common/ConfirmModal';
 import { firebaseSignOut } from '../../services/firebase';
+import { isMenuInfoSection } from '../menu/MenuInfoContent';
+import { AuthStackParamList } from '../../types/authTypes';
 
 export type MenuItemKey =
   | 'transactionHistory'
@@ -44,6 +48,8 @@ type MenuProps = {
 };
 
 const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const [logoutConfirmVisible, setLogoutConfirmVisible] = useState(false);
 
   const performLogout = async () => {
@@ -59,6 +65,10 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
   const handlePress = (key: MenuItemKey) => {
     if (key === 'logout') {
       setLogoutConfirmVisible(true);
+      return;
+    }
+    if (isMenuInfoSection(key)) {
+      navigation.navigate('Menu', { section: key });
       return;
     }
     onSelect?.(key);

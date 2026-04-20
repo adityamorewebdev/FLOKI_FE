@@ -1,121 +1,317 @@
 /**
  * RegisterStyles
- * Separate stylesheet for RegisterScreen
+ * Premium navy + gold glassmorphism aesthetic for RegisterScreen.
+ * Pure React Native — no native gradient dependencies.
  */
 
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING, BORDER_RADIUS } from '../../utils/constants';
+import { FONTS, SPACING, BORDER_RADIUS } from '../../utils/constants';
 
 const styles = StyleSheet.create({
-  // === Layout ===
-  safeArea: {
+  // === Root ===
+  container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: '#020617',
+  },
+  flex1: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: SPACING.xxl,
-    paddingTop: SPACING.xxxxl,
-    paddingBottom: SPACING.xxxl,
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.xxxl,
+    paddingTop: SPACING.xxxl,
+    paddingBottom: SPACING.xl,
+  },
+
+  // === Background layers (simulated gradient) ===
+  bgLayer1: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: '#040B1A',
+    opacity: 0.6,
+  },
+  bgLayer2: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+    backgroundColor: '#071226',
+    opacity: 0.5,
+  },
+
+  // === Decorative glows ===
+  glowTopRight: {
+    position: 'absolute',
+    top: 70,
+    right: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 200,
+    backgroundColor: '#D4AF37',
+    opacity: 0.1,
+  },
+  glowBottomLeft: {
+    position: 'absolute',
+    bottom: 120,
+    left: -80,
+    width: 220,
+    height: 220,
+    borderRadius: 220,
+    backgroundColor: '#C89B2B',
+    opacity: 0.08,
+  },
+
+  // === Decorative diagonal streaks ===
+  line1: {
+    position: 'absolute',
+    top: 100,
+    left: -80,
+    width: 340,
+    height: 1.5,
+    backgroundColor: 'rgba(230, 200, 106, 0.7)',
+    transform: [{ rotate: '28deg' }],
+  },
+  line2: {
+    position: 'absolute',
+    top: 220,
+    right: -120,
+    width: 420,
+    height: 1.5,
+    backgroundColor: 'rgba(212, 175, 55, 0.55)',
+    transform: [{ rotate: '-42deg' }],
+  },
+  line3: {
+    position: 'absolute',
+    bottom: 140,
+    right: -70,
+    width: 280,
+    height: 1,
+    backgroundColor: 'rgba(255, 232, 160, 0.45)',
+    transform: [{ rotate: '-48deg' }],
+  },
+
+  // === Glass card ===
+  glassCard: {
+    width: '100%',
+    maxWidth: 360,
+    alignSelf: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+    borderRadius: BORDER_RADIUS.xl,
+    paddingHorizontal: 18,
+    paddingVertical: 18,
+    backgroundColor: 'rgba(10, 18, 38, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.34)',
+  },
+  innerHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 90,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderTopLeftRadius: BORDER_RADIUS.xl,
+    borderTopRightRadius: BORDER_RADIUS.xl,
+  },
+  innerBorder: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    bottom: 8,
+    left: 8,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 231, 178, 0.16)',
+  },
+  corner: {
+    position: 'absolute',
+    width: 34,
+    height: 34,
+    borderColor: 'rgba(230, 200, 106, 0.78)',
+  },
+  cornerTopLeft: {
+    top: 10,
+    left: 10,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderTopLeftRadius: BORDER_RADIUS.md,
+  },
+  cornerTopRight: {
+    top: 10,
+    right: 10,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderTopRightRadius: BORDER_RADIUS.md,
+  },
+  cornerBottomLeft: {
+    bottom: 10,
+    left: 10,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
+    borderBottomLeftRadius: BORDER_RADIUS.md,
+  },
+  cornerBottomRight: {
+    right: 10,
+    bottom: 10,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderBottomRightRadius: BORDER_RADIUS.md,
   },
 
   // === Header ===
   headerContainer: {
-    marginBottom: SPACING.xxxl,
+    marginBottom: SPACING.md,
   },
   headerAccent: {
-    fontSize: FONTS.sizes.sm,
+    fontSize: FONTS.sizes.xs,
     fontWeight: FONTS.weights.bold,
-    color: COLORS.primary,
+    color: '#E6C86A',
     letterSpacing: 2,
     textTransform: 'uppercase',
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.xs,
   },
   headerTitle: {
+    color: '#F5E7B2',
     fontSize: FONTS.sizes.xxxl,
     fontWeight: FONTS.weights.extrabold,
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.xs,
   },
   headerSubtitle: {
-    fontSize: FONTS.sizes.md,
-    color: COLORS.textSecondary,
-    lineHeight: 22,
+    color: 'rgba(255,255,255,0.68)',
+    fontSize: FONTS.sizes.sm,
+    lineHeight: 20,
   },
 
   // === Form ===
   formContainer: {
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.sm,
+  },
+
+  // === Primary gold button ===
+  registerButton: {
+    width: '78%',
+    height: 44,
+    alignSelf: 'center',
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: '#D4A832',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.xs,
+    shadowColor: '#E6C86A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  registerButtonText: {
+    color: '#0A0F1C',
+    fontSize: FONTS.sizes.sm,
+    fontWeight: FONTS.weights.bold,
+    letterSpacing: 0.5,
+  },
+  registerButtonDisabled: {
+    opacity: 0.5,
   },
 
   // === Divider ===
   dividerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: SPACING.xl,
+    marginVertical: SPACING.sm,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: 'rgba(230, 200, 106, 0.18)',
   },
   dividerText: {
     marginHorizontal: SPACING.lg,
-    fontSize: FONTS.sizes.sm,
-    color: COLORS.textMuted,
+    fontSize: FONTS.sizes.xs,
+    color: 'rgba(255,255,255,0.5)',
     fontWeight: FONTS.weights.medium,
   },
 
-  // === Google Button ===
-  googleIcon: {
-    fontSize: FONTS.sizes.lg,
-    color: COLORS.white,
+  // === Google ===
+  googleButton: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SPACING.xs,
+    marginBottom: SPACING.sm,
+    backgroundColor: '#090D13',
+    borderWidth: 1.5,
+    borderColor: '#F4B63F',
+    shadowColor: '#F4B63F',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.46,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  googleButtonCore: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(8, 12, 18, 0.96)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 210, 94, 0.38)',
+  },
+  googleButtonDisabled: {
+    opacity: 0.5,
+    shadowOpacity: 0,
+    elevation: 0,
   },
 
   // === Error Alert ===
   errorAlert: {
-    backgroundColor: COLORS.errorBackground,
+    backgroundColor: 'rgba(255, 107, 107, 0.12)',
     borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.lg,
-    marginBottom: SPACING.xl,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 107, 107, 0.2)',
+    borderColor: 'rgba(255, 107, 107, 0.25)',
     flexDirection: 'row',
     alignItems: 'center',
   },
   errorAlertIcon: {
-    fontSize: FONTS.sizes.lg,
-    marginRight: SPACING.md,
+    fontSize: FONTS.sizes.sm,
+    marginRight: SPACING.sm,
   },
   errorAlertText: {
     flex: 1,
-    fontSize: FONTS.sizes.sm,
-    color: COLORS.error,
+    fontSize: FONTS.sizes.xs,
+    color: '#FF8A8A',
     fontWeight: FONTS.weights.medium,
-    lineHeight: 20,
+    lineHeight: 18,
   },
 
   // === Success Alert ===
   successAlert: {
-    backgroundColor: COLORS.successBackground,
+    backgroundColor: 'rgba(81, 207, 102, 0.12)',
     borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.lg,
-    marginBottom: SPACING.xl,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
     borderWidth: 1,
-    borderColor: 'rgba(81, 207, 102, 0.2)',
+    borderColor: 'rgba(81, 207, 102, 0.25)',
     flexDirection: 'row',
     alignItems: 'center',
   },
   successAlertIcon: {
-    fontSize: FONTS.sizes.lg,
-    marginRight: SPACING.md,
+    fontSize: FONTS.sizes.sm,
+    marginRight: SPACING.sm,
   },
   successAlertText: {
     flex: 1,
-    fontSize: FONTS.sizes.sm,
-    color: COLORS.success,
+    fontSize: FONTS.sizes.xs,
+    color: '#7AE092',
     fontWeight: FONTS.weights.medium,
-    lineHeight: 20,
+    lineHeight: 18,
   },
 
   // === Footer ===
@@ -123,17 +319,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: SPACING.xl,
-    paddingBottom: SPACING.lg,
+    marginTop: SPACING.md,
   },
   footerText: {
     fontSize: FONTS.sizes.sm,
-    color: COLORS.textSecondary,
+    color: 'rgba(255,255,255,0.65)',
   },
   footerLink: {
     fontSize: FONTS.sizes.sm,
     fontWeight: FONTS.weights.bold,
-    color: COLORS.primary,
+    color: '#E6C86A',
     marginLeft: SPACING.xs,
   },
 });

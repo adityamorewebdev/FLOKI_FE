@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, colors, fontSize, fontWeight, palette, radii, spacing } from '../../theme';
+import { colors, fontSize, fontWeight, radii, spacing } from '../../theme';
 
 export const styles = StyleSheet.create({
   backdrop: {

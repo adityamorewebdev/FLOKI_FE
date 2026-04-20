@@ -14,6 +14,8 @@ const PromoCards: React.FC = () => {
       {/* Multiplier Card */}
       <Pressable style={styles.promoCardPress} onPress={() => setUpgradeOpen(true)}>
         <Shimmer style={[styles.goldCard, styles.multiplierBg]}>
+          <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+          <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
           <Text style={styles.goldCardTitle}>x1</Text>
           <Text style={styles.goldCardCopy}>
             Boost your mining{'\n'}Upgrade Multiplier
@@ -27,6 +29,8 @@ const PromoCards: React.FC = () => {
       {/* Speed Card */}
       <Pressable style={styles.promoCardPress} onPress={() => setMiningModalOpen(true)}>
         <Shimmer style={[styles.goldCard, styles.speedBg]}>
+          <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+          <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
           <Text style={styles.cardMutedText}>Current Speed</Text>
           <Text style={[styles.goldCardTitle, styles.goldCardTitleTight]}>1 KH/s</Text>
           <Text style={[styles.cardMutedText, styles.cardMutedTextSm]}>Purchase Speed</Text>

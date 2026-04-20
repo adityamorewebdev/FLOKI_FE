@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
+import Shimmer from '../common/Shimmer';
 import { RewardItem } from '../../screens/rewards-screen/RewardScreenStyles';
 import { styles } from './styles';
 
@@ -16,7 +17,9 @@ const RewardCard = ({ item, centered }: Props) => {
       <View style={[styles.cardOuter, item.active && styles.cardOuterActive]}>
         <View style={styles.cardInner}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardDayText}>{item.day}</Text>
+            <Shimmer style={styles.cardDayShimmerWrap}>
+              <Text style={styles.cardDayText}>{item.day}</Text>
+            </Shimmer>
           </View>
           <View style={styles.cardDivider} />
 

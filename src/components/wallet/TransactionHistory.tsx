@@ -13,7 +13,7 @@ type Props = {
 
 const TransactionHistory: React.FC<Props> = ({
   title = 'Transaction History',
-  overline = 'Ancient Records',
+  overline = 'All Records',
   emptyMessage = 'No transactions available at this time',
   isEmpty = true,
   children,

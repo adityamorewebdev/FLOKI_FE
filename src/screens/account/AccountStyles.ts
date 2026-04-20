@@ -1,45 +1,54 @@
 import { StyleSheet } from 'react-native';
-import { fontSize, fontWeight, letterSpacing, palette, radii, spacing } from '../../theme';
+import {
+  fontSize,
+  fontWeight,
+  letterSpacing,
+  palette,
+  premiumButtons,
+  premiumColors,
+  radii,
+  spacing,
+} from '../../theme';
 
 export const PROFILE_COLORS = {
-  screenBgTop: palette.profileBgTop,
-  screenBgBottom: palette.profileBgBottom,
-  topbarBg: palette.profileTopbarBg,
-  contentBgTop: palette.profileContentTop,
-  contentBgBottom: palette.profileContentBottom,
-  gold: palette.profileGold,
-  goldBright: palette.profileGoldBright,
-  goldDeep: palette.profileGoldDeep,
-  goldButtonTop: palette.profileGoldButtonTop,
-  goldButtonBottom: palette.profileGoldButtonBottom,
-  goldInk: palette.profileGoldInk,
+  screenBgTop: premiumColors.deepNavy,
+  screenBgBottom: premiumColors.ink,
+  topbarBg: premiumColors.ink,
+  contentBgTop: premiumColors.deepNavy,
+  contentBgBottom: premiumColors.ink,
+  gold: premiumColors.goldLight,
+  goldBright: premiumColors.goldLight,
+  goldDeep: premiumColors.goldDeep,
+  goldButtonTop: premiumColors.goldMuted,
+  goldButtonBottom: premiumColors.goldDeep,
+  goldInk: premiumColors.goldInk,
   cyan: palette.profileCyan,
   cyanBright: palette.profileCyanBright,
   cyanMid: palette.profileCyanMid,
   cyanDeep: palette.profileCyanDeep,
   redSoft: palette.profileRedSoft,
   redSofter: palette.profileRedSofter,
-  statCardTop: palette.profileStatCardTop,
-  statCardBottom: palette.profileStatCardBottom,
-  sectionCardTop: palette.profileSectionCardTop,
-  sectionCardBottom: palette.profileSectionCardBottom,
-  rigCardTop: palette.profileRigCardTop,
-  rigCardBottom: palette.profileRigCardBottom,
-  activityListTop: palette.profileActivityTop,
-  activityListBottom: palette.profileActivityBottom,
-  avatarInner: palette.profileAvatarInner,
-  textLight: palette.profileTextLight,
-  textLighter: palette.profileTextLighter,
-  textOverline: palette.profileTextOverline,
-  textOverlineStrong: palette.profileTextOverlineStrong,
-  textWhite78: palette.profileTextWhite78,
-  textWhite76: palette.profileTextWhite76,
-  rowDivider: palette.profileRowDivider,
-  goldBorder12: palette.profileGoldBorder12,
-  goldBorder36: palette.profileGoldBorder36,
-  goldBorder45: palette.profileGoldBorder45,
-  goldBg10: palette.profileGoldBg10,
-  goldBg18: palette.profileGoldBg18,
+  statCardTop: premiumColors.panel,
+  statCardBottom: premiumColors.panelSoft,
+  sectionCardTop: premiumColors.panel,
+  sectionCardBottom: premiumColors.panelSoft,
+  rigCardTop: premiumColors.panel,
+  rigCardBottom: premiumColors.panelSoft,
+  activityListTop: premiumColors.panel,
+  activityListBottom: premiumColors.panelSoft,
+  avatarInner: premiumColors.deepNavy,
+  textLight: premiumColors.text,
+  textLighter: premiumColors.text,
+  textOverline: premiumColors.textSoft,
+  textOverlineStrong: premiumColors.textSoft,
+  textWhite78: premiumColors.textSoft,
+  textWhite76: premiumColors.textMuted,
+  rowDivider: 'rgba(230, 200, 106, 0.12)',
+  goldBorder12: 'rgba(230, 200, 106, 0.14)',
+  goldBorder36: premiumColors.hairline,
+  goldBorder45: premiumColors.hairlineStrong,
+  goldBg10: premiumColors.glowSoft,
+  goldBg18: premiumColors.glow,
   iconBlueBg: palette.profileIconBlueBg,
   iconRedBg: palette.profileIconRedBg,
   whiteBg04: palette.profileWhiteBg04,
@@ -56,19 +65,17 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
-    paddingTop: 64,
+    paddingTop: 0,
     paddingBottom: 120,
   },
 
-  // Screen root wraps ScrollView + overlay + menu button
   screenRoot: {
     flex: 1,
   },
 
-  // Single menu toggle button (positioned above overlay)
   menuBtnContainer: {
     position: 'absolute',
-    top: spacing.xl4,
+    top: spacing.base,
     right: spacing.xl3,
     zIndex: 10,
     elevation: 10,
@@ -84,15 +91,13 @@ export const styles = StyleSheet.create({
     height: 32,
   },
 
-  // Content
   content: {
     paddingBottom: spacing.xl5,
     backgroundColor: 'transparent',
   },
 
-  // Hero
   profileHero: {
-    paddingTop: spacing.base,
+    paddingTop: 0,
     paddingHorizontal: spacing.xl8,
     paddingBottom: spacing.xl3,
     alignItems: 'center',
@@ -130,6 +135,11 @@ export const styles = StyleSheet.create({
     borderRadius: radii.xl,
     backgroundColor: PROFILE_COLORS.goldBright,
   },
+  avatarShimmerWrap: {
+    flex: 1,
+    borderRadius: radii.lg,
+    overflow: 'hidden',
+  },
   avatarInner: {
     flex: 1,
     borderRadius: radii.lg,
@@ -146,7 +156,7 @@ export const styles = StyleSheet.create({
     fontSize: fontSize.xl7,
     fontWeight: fontWeight.semibold,
     color: PROFILE_COLORS.gold,
-    letterSpacing: -0.8,
+    letterSpacing: letterSpacing.normal,
     textAlign: 'center',
   },
   playerRank: {
@@ -157,7 +167,6 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Section card (treasury)
   sectionCard: {
     marginTop: spacing.xl3,
     marginHorizontal: spacing.xl5,
@@ -168,6 +177,11 @@ export const styles = StyleSheet.create({
     padding: spacing.xl3,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: premiumColors.shadow,
+    shadowOpacity: 0.48,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 8,
   },
   sectionOverline: {
     fontSize: fontSize.sm,
@@ -193,7 +207,7 @@ export const styles = StyleSheet.create({
     fontSize: fontSize.xl7,
     fontWeight: fontWeight.bold,
     color: PROFILE_COLORS.gold,
-    letterSpacing: -0.8,
+    letterSpacing: letterSpacing.tight,
     marginBottom: spacing.sm,
   },
   treasuryMeta: {
@@ -213,16 +227,22 @@ export const styles = StyleSheet.create({
     color: PROFILE_COLORS.cyanDeep,
   },
 
-  // Rig card
   rigCard: {
     marginTop: spacing.xl2,
     marginHorizontal: spacing.xl5,
     backgroundColor: PROFILE_COLORS.rigCardTop,
+    borderWidth: 1,
+    borderColor: PROFILE_COLORS.goldBorder36,
     borderRadius: radii.xl,
     padding: spacing.xl,
     gap: spacing.base,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: premiumColors.shadow,
+    shadowOpacity: 0.42,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 7,
   },
   rigRow: {
     flexDirection: 'row',
@@ -286,10 +306,18 @@ export const styles = StyleSheet.create({
     alignSelf: 'stretch',
     height: 36,
     borderRadius: radii.md,
-    backgroundColor: PROFILE_COLORS.goldButtonTop,
+    backgroundColor: premiumButtons.primary.backgroundColor,
+    borderWidth: 1,
+    borderColor: premiumButtons.primary.borderColor,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.base,
+    overflow: 'hidden',
+    shadowColor: premiumButtons.primary.shadowColor,
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 7,
   },
   boostBtnText: {
     fontSize: fontSize.lg,
@@ -298,7 +326,6 @@ export const styles = StyleSheet.create({
     letterSpacing: letterSpacing.snug,
   },
 
-  // Activity
   activitySection: {
     marginTop: spacing.xl2,
     paddingHorizontal: spacing.xl5,
@@ -314,6 +341,8 @@ export const styles = StyleSheet.create({
     backgroundColor: PROFILE_COLORS.activityListTop,
     borderRadius: radii.xl,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: PROFILE_COLORS.goldBorder36,
   },
   activityRow: {
     minHeight: 60,
@@ -371,5 +400,22 @@ export const styles = StyleSheet.create({
   },
   activityValueNeg: {
     color: PROFILE_COLORS.redSofter,
+  },
+  premiumGoldButtonBase: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '48%',
+    backgroundColor: premiumButtons.primaryBase.backgroundColor,
+    opacity: 0.58,
+  },
+  premiumGoldButtonHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '46%',
+    backgroundColor: premiumButtons.primaryHighlight.backgroundColor,
   },
 });

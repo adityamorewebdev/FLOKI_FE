@@ -1,89 +1,123 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, View, Text, Pressable } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  View,
+  Text,
+  Pressable,
+} from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './HomeStyles';
+import type { MiningSession } from '../../services/miningService';
 
 const coinStackImage = require('../../assets/images/coin-stack.png');
 const startCoinImage = require('../../assets/images/start-coin.png');
 
 const formatTime = (seconds: number) => {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 };
 
-const MiningHero: React.FC = () => {
+const formatCoins = (coins: number) => {
+  if (!Number.isFinite(coins)) return '0';
+  if (coins >= 1_000_000) return `${(coins / 1_000_000).toFixed(2)}M`;
+  if (coins >= 1_000) return `${(coins / 1_000).toFixed(2)}K`;
+  if (coins >= 1) return coins.toFixed(2);
+  return coins.toFixed(6);
+};
+
+type Props = {
+  session: MiningSession | null;
+  coins: number;
+  remaining: number;
+  loading: boolean;
+  busy: boolean;
+  isClaimable: boolean;
+  onStart: () => void;
+  onClaim: () => void;
+};
+
+const MiningHero: React.FC<Props> = ({
+  session,
+  coins,
+  remaining,
+  loading,
+  busy,
+  isClaimable,
+  onStart,
+  onClaim,
+}) => {
   const startScale = useRef(new Animated.Value(1)).current;
   const timerScale = useRef(new Animated.Value(1)).current;
   const timerAnim = useRef<Animated.CompositeAnimation | null>(null);
-  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Idle coin pulse
   useEffect(() => {
-    Animated.loop(
+    const anim = Animated.loop(
       Animated.sequence([
-        Animated.timing(startScale, { toValue: 1.05, duration: 900, useNativeDriver: true }),
-        Animated.timing(startScale, { toValue: 1.0, duration: 900, useNativeDriver: true }),
-      ]),
-    ).start();
-
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-      if (timerAnim.current) {
-        timerAnim.current.stop();
-      }
-    };
-  }, [startScale]);
-
-  const startTimer = () => {
-    if (timerRef.current) {
-      return;
-    }
-
-    setTimerSeconds(59 * 60 + 21);
-
-    timerAnim.current = Animated.loop(
-      Animated.sequence([
-        Animated.timing(timerScale, { toValue: 1.08, duration: 800, useNativeDriver: true }),
-        Animated.timing(timerScale, { toValue: 1.0, duration: 800, useNativeDriver: true }),
+        Animated.timing(startScale, {
+          toValue: 1.05,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(startScale, {
+          toValue: 1.0,
+          duration: 900,
+          useNativeDriver: true,
+        }),
       ]),
     );
-    timerAnim.current.start();
+    anim.start();
+    return () => anim.stop();
+  }, [startScale]);
 
-    timerRef.current = setInterval(() => {
-      setTimerSeconds((prev) => {
-        if (prev === null || prev <= 1) {
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-          }
-          if (timerAnim.current) {
-            timerAnim.current.stop();
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
+  // Timer pulse while mining
+  useEffect(() => {
+    if (session && !isClaimable) {
+      timerAnim.current = Animated.loop(
+        Animated.sequence([
+          Animated.timing(timerScale, {
+            toValue: 1.08,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+          Animated.timing(timerScale, {
+            toValue: 1.0,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+      timerAnim.current.start();
+    } else {
+      timerAnim.current?.stop();
+      timerAnim.current = null;
+    }
+    return () => {
+      timerAnim.current?.stop();
+    };
+  }, [session, isClaimable, timerScale]);
+
+  const onPress = !session ? onStart : isClaimable ? onClaim : undefined;
 
   return (
     <View style={styles.miningWrap}>
       <View style={styles.coinField}>
-        {/* Floating Elements (Approximate positions from CSS) */}
         <FastImage source={coinStackImage} style={styles.floatingCoinA} resizeMode={FastImage.resizeMode.contain} />
         <FastImage source={coinStackImage} style={styles.floatingCoinB} resizeMode={FastImage.resizeMode.contain} />
         <FastImage source={coinStackImage} style={styles.floatingCoinC} resizeMode={FastImage.resizeMode.contain} />
         <FastImage source={coinStackImage} style={styles.floatingCoinD} resizeMode={FastImage.resizeMode.contain} />
         <FastImage source={coinStackImage} style={styles.floatingCoinE} resizeMode={FastImage.resizeMode.contain} />
 
-        {/* Orbital Ring & Glow */}
         <View style={styles.orbitalRing} />
 
-        {/* Start Coin */}
-        <Pressable onPress={startTimer} style={styles.startCoinPress}>
+        <Pressable
+          onPress={onPress}
+          disabled={!onPress || busy || loading}
+          style={styles.startCoinPress}
+        >
           <Animated.View style={[styles.startCoin, { transform: [{ scale: startScale }] }]}>
             <FastImage
               source={startCoinImage}
@@ -92,14 +126,26 @@ const MiningHero: React.FC = () => {
             />
           </Animated.View>
         </Pressable>
-        {timerSeconds !== null && (
-          <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
-            {formatTime(timerSeconds)}
-          </Animated.Text>
+
+        {session && (
+          <>
+            <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
+              {isClaimable ? 'READY TO CLAIM' : formatTime(remaining)}
+            </Animated.Text>
+          </>
+        )}
+        {(loading || busy) && (
+          <ActivityIndicator size="small" style={{ marginTop: 8 }} />
         )}
       </View>
 
-      <Text style={styles.tapCopy}>Tap to earn rewards</Text>
+      <Text style={styles.tapCopy}>
+        {!session
+          ? 'Tap to earn rewards'
+          : isClaimable
+          ? 'Tap the coin to claim your reward'
+          : 'Mining in progress…'}
+      </Text>
     </View>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -10,14 +10,21 @@ import {
 } from 'react-native';
 import LottieView from 'lottie-react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import ScreenBackground from '../../components/common/ScreenBackground';
+import Shimmer from '../../components/common/Shimmer';
 import Menu from '../../components/account/Menu';
 import { PROFILE_COLORS, styles } from './AccountStyles';
+import { AccountStats, fetchAccountStats } from '../../services/miningService';
 
-const AVATAR_URI =
+const DEFAULT_AVATAR =
   'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2F6ca6c04b-5186-44b1-b149-96084d349959?alt=media&token=09df017e-c0c3-45d4-b28e-0ec4a31d61fc';
 
 const MENU_LOTTIE = require('../../assets/animations/Menu - Open and close.lottie');
+const MENU_OPEN_START_FRAME = 0;
+const MENU_OPEN_END_FRAME = 60;
+const MENU_CLOSE_START_FRAME = 85;
+const MENU_CLOSE_END_FRAME = 136;
 
 type ActivityRowProps = {
   icon: string;
@@ -27,6 +34,20 @@ type ActivityRowProps = {
   value: string;
   positive: boolean;
   divider?: boolean;
+};
+
+const formatTimeAgo = (dateStr: string) => {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHr = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHr / 24);
+
+  if (diffMin < 1) return 'Just now';
+  if (diffMin < 60) return `${diffMin} min ago`;
+  if (diffHr < 24) return `${diffHr} hours ago`;
+  return `${diffDay} days ago`;
 };
 
 const ActivityRow: React.FC<ActivityRowProps> = ({
@@ -65,6 +86,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
         positive ? styles.activityValuePos : styles.activityValueNeg,
       ]}
     >
+      {positive ? '+' : '-'}
       {value}
     </Text>
   </Pressable>
@@ -72,18 +94,30 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
 
 const AccountScreen: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
+  const [currentUser, setCurrentUser] = useState<FirebaseAuthTypes.User | null>(null);
+  const [stats, setStats] = useState<AccountStats | null>(null);
+  const [, setLoading] = useState(true);
+
   const lottieRef = useRef<LottieView>(null);
   const directionRef = useRef<'open' | 'close' | null>(null);
 
+  const openMenu = () => {
+    setMenuVisible(true);
+    directionRef.current = 'open';
+    lottieRef.current?.play(MENU_OPEN_START_FRAME, MENU_OPEN_END_FRAME);
+  };
+
+  const closeMenu = () => {
+    directionRef.current = 'close';
+    lottieRef.current?.play(MENU_CLOSE_START_FRAME, MENU_CLOSE_END_FRAME);
+  };
+
   const toggleMenu = () => {
     if (menuVisible) {
-      directionRef.current = 'close';
-      lottieRef.current?.play(-1, 0);
-    } else {
-      directionRef.current = 'open';
-      setMenuVisible(true);
-      lottieRef.current?.play(0, -1);
+      closeMenu();
+      return;
     }
+    openMenu();
   };
 
   const handleAnimationFinish = (cancelled?: boolean) => {
@@ -94,8 +128,29 @@ const AccountScreen: React.FC = () => {
     directionRef.current = null;
   };
 
+  const loadData = useCallback(async () => {
+    try {
+      const user = auth().currentUser;
+      setCurrentUser(user);
+
+      const accountStats = await fetchAccountStats();
+      setStats(accountStats);
+    } catch (error) {
+      console.error('Failed to load account stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const userName = currentUser?.displayName || 'Floki User';
+  const userPhoto = currentUser?.photoURL || DEFAULT_AVATAR;
+
   return (
-    <ScreenBackground>
+    <ScreenBackground variant="account">
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor={PROFILE_COLORS.topbarBg} />
 
@@ -110,20 +165,21 @@ const AccountScreen: React.FC = () => {
                 <View style={styles.heroFrameOuter} />
                 <View style={styles.heroFrameInner} />
                 <View style={styles.avatarShell}>
-                  <View style={styles.avatarInner}>
-                    <Image
-                      style={styles.avatarImage}
-                      source={{ uri: AVATAR_URI }}
-                      accessibilityLabel="Aditya More avatar"
-                    />
-                  </View>
+                  <Shimmer style={styles.avatarShimmerWrap}>
+                    <View style={styles.avatarInner}>
+                      <Image
+                        style={styles.avatarImage}
+                        source={{ uri: userPhoto }}
+                        accessibilityLabel={`${userName} avatar`}
+                      />
+                    </View>
+                  </Shimmer>
                 </View>
-                <Text style={styles.playerName}>Aditya More</Text>
-                <Text style={styles.playerRank}>ANCIENT MASTER</Text>
+                <Text style={styles.playerName}>{userName}</Text>
               </View>
 
               <Pressable style={styles.sectionCard}>
-                <Text style={styles.sectionOverline}>AVAILABLE TREASURY</Text>
+                <Text style={styles.sectionOverline}>TOTAL WITHDRAWAL</Text>
                 <View style={styles.treasuryBadge}>
                   <MaterialCommunityIcons
                     name="diamond-stone"
@@ -132,11 +188,11 @@ const AccountScreen: React.FC = () => {
                   />
                 </View>
                 <Text style={styles.treasuryValue} numberOfLines={1} adjustsFontSizeToFit>
-                  336.75579892
+                  {stats?.totalWithdrawal?.toFixed(8) || '0.00000000'}
                 </Text>
                 <View style={styles.treasuryMeta}>
-                  <Text style={styles.treasuryEth}>ETH Equivalent: 4.12 ETH</Text>
-                  <Text style={styles.treasuryChange}>+12.4%</Text>
+                  <Text style={styles.treasuryEth}>Total Assets Withdrawn</Text>
+                  <Text style={styles.treasuryChange}>ACTIVE</Text>
                 </View>
               </Pressable>
 
@@ -155,11 +211,11 @@ const AccountScreen: React.FC = () => {
                       Mining Rig
                     </Text>
                     <Text style={styles.rigEfficiency} numberOfLines={1}>
-                      Efficiency: 88.4 GH/s
+                      Efficiency: {stats?.miningSpeed || '1 KH/s'}
                     </Text>
                   </View>
                   <View style={styles.rigLevel}>
-                    <Text style={styles.rigLevelTop}>LEVEL 3</Text>
+                    <Text style={styles.rigLevelTop}>ESTIMATED</Text>
                     <MaterialCommunityIcons
                       name="lightning-bolt"
                       size={16}
@@ -168,36 +224,39 @@ const AccountScreen: React.FC = () => {
                   </View>
                 </View>
                 <Pressable style={styles.boostBtn} accessibilityRole="button">
-                  <Text style={styles.boostBtnText}>BOOST</Text>
+                  <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+                  <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
+                  <Text style={styles.boostBtnText}>ACTIVE</Text>
                 </Pressable>
               </Pressable>
 
               <View style={styles.activitySection}>
                 <Text style={styles.activityTitle}>RECENT EXPLOITS</Text>
                 <View style={styles.activityList}>
-                  <ActivityRow
-                    icon="history"
-                    variant="blue"
-                    heading="Block Minted #842"
-                    time="2 hours ago"
-                    value="+0.041 ETH"
-                    positive
-                  />
-                  <ActivityRow
-                    icon="receipt-text-outline"
-                    variant="red"
-                    heading="Gas Fee Paid"
-                    time="5 hours ago"
-                    value="-0.002 ETH"
-                    positive={false}
-                    divider
-                  />
+                  {stats?.recentExploits && stats.recentExploits.length > 0 ? (
+                    stats.recentExploits.map((exploit, index) => (
+                      <ActivityRow
+                        key={exploit.id}
+                        icon={exploit.type === 'mining' ? 'history' : 'receipt-text-outline'}
+                        variant={exploit.type === 'mining' ? 'blue' : 'red'}
+                        heading={exploit.heading}
+                        time={formatTimeAgo(exploit.time)}
+                        value={exploit.value.toFixed(4)}
+                        positive={exploit.positive}
+                        divider={index !== stats.recentExploits.length - 1}
+                      />
+                    ))
+                  ) : (
+                    <Text style={{ color: '#fff', textAlign: 'center', marginTop: 20 }}>
+                      No recent transactions found.
+                    </Text>
+                  )}
                 </View>
               </View>
             </View>
           </ScrollView>
 
-          <Menu visible={menuVisible} onClose={toggleMenu} />
+          <Menu visible={menuVisible} onClose={closeMenu} />
 
           <View style={styles.menuBtnContainer} pointerEvents="box-none">
             <Pressable
@@ -207,19 +266,21 @@ const AccountScreen: React.FC = () => {
               accessibilityRole="button"
               hitSlop={12}
             >
-              <LottieView
-                ref={lottieRef}
-                source={MENU_LOTTIE}
-                style={styles.menuLottie}
-                autoPlay={false}
-                loop={false}
-                onAnimationFinish={handleAnimationFinish}
-                colorFilters={[
-                  { keypath: 'Upper', color: PROFILE_COLORS.gold },
-                  { keypath: 'Center', color: PROFILE_COLORS.gold },
-                  { keypath: 'Buttom', color: PROFILE_COLORS.gold },
-                ]}
-              />
+              <View pointerEvents="none">
+                <LottieView
+                  ref={lottieRef}
+                  source={MENU_LOTTIE}
+                  style={styles.menuLottie}
+                  autoPlay={false}
+                  loop={false}
+                  onAnimationFinish={handleAnimationFinish}
+                  colorFilters={[
+                    { keypath: 'Upper', color: PROFILE_COLORS.gold },
+                    { keypath: 'Center', color: PROFILE_COLORS.gold },
+                    { keypath: 'Buttom', color: PROFILE_COLORS.gold },
+                  ]}
+                />
+              </View>
             </Pressable>
           </View>
         </View>

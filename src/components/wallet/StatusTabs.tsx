@@ -22,6 +22,12 @@ const StatusTabs: React.FC<Props> = ({ value, onChange }) => {
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
           >
+            {active && (
+              <>
+                <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
+                <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
+              </>
+            )}
             <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
               {key}
             </Text>

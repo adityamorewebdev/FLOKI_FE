@@ -17,6 +17,7 @@ import { palette, fontSize, fontWeight, spacing, radii } from '../theme';
 /**
  * Backend API base URL
  * For Android emulator, use 10.0.2.2 (maps to host's localhost)
+ * For iOS simulator, use localhost
  * For physical device, use your machine's local IP address
  */
 export const API_BASE_URL = 'http://10.0.2.2:3000';
@@ -34,7 +35,20 @@ export const API_ENDPOINTS = {
   REGISTER: `${API_BASE_URL}/api/auth/register`,
   LOGIN: `${API_BASE_URL}/api/auth/login`,
   GOOGLE: `${API_BASE_URL}/api/auth/google`,
+  MINING_STATUS: `${API_BASE_URL}/api/mining/status`,
+  MINING_START: `${API_BASE_URL}/api/mining/start`,
+  MINING_CLAIM: `${API_BASE_URL}/api/mining/claim`,
+  MINING_WITHDRAW: `${API_BASE_URL}/api/mining/withdraw`,
+  WALLET_BALANCE: `${API_BASE_URL}/api/mining/wallet`,
+  WALLET_WITHDRAWALS_PENDING: `${API_BASE_URL}/api/mining/withdrawals/pending`,
+  MINING_HISTORY: `${API_BASE_URL}/api/mining/history`,
+  ACCOUNT_STATS: `${API_BASE_URL}/api/mining/account-stats`,
+  DAILY_REWARDS_STATUS: `${API_BASE_URL}/api/daily-rewards/status`,
+  DAILY_REWARDS_CLAIM: `${API_BASE_URL}/api/daily-rewards/claim`,
 } as const;
+
+// Mining configuration (frontend mirror — must match backend)
+export const MINING_DURATION_SECONDS = 60;
 
 // ========================
 // Firebase Error Messages

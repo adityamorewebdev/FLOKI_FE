@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingTop: 18,
+    paddingTop: 0,
     paddingBottom: 170,
     paddingHorizontal: 16,
   },
@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
   bannerWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 28,
+    marginTop: 8,
     marginBottom: 4,
     position: 'relative',
   },
@@ -464,6 +464,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  cardDayShimmerWrap: {
+    borderRadius: 6,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
   cardDayText: {
     color: premiumColors.text,
     fontSize: 13,
@@ -472,6 +478,12 @@ export const styles = StyleSheet.create({
   },
   cardBody: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardFooter: {
+    paddingTop: 2,
+    paddingBottom: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -49,14 +49,22 @@ export const styles = StyleSheet.create({
   },
 
   // TopBar / Status Row
+  statusRowWrap: {
+    position: 'relative',
+    height: 44,
+    marginBottom: spacing.xl3,
+  },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.base,
-    marginBottom: spacing.xl3,
   },
   statusPill: {
-    flex: 1,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     height: 44,
     borderRadius: radii.xl2,
     backgroundColor: premiumColors.panel,
@@ -69,16 +77,19 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   statusMain: {
-    fontSize: fontSize.base,
+    fontSize: fontSize.xl4,
     fontWeight: fontWeight.bold,
     color: premiumColors.text,
   },
   statusAccent: {
-    fontSize: fontSize.base,
+    fontSize: fontSize.xl,
     fontWeight: fontWeight.bold,
     color: premiumColors.goldLight,
   },
   avatarChip: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
     width: 44,
     height: 44,
     borderRadius: radii.xl2,
@@ -87,6 +98,7 @@ export const styles = StyleSheet.create({
     padding: 3,
     backgroundColor: premiumColors.panelLift,
     overflow: 'hidden',
+    zIndex: 3,
   },
   avatarImage: {
     width: '100%',

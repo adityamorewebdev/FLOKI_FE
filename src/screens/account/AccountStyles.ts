@@ -65,19 +65,17 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
-    paddingTop: 64,
+    paddingTop: 0,
     paddingBottom: 120,
   },
 
-  // Screen root wraps ScrollView + overlay + menu button
   screenRoot: {
     flex: 1,
   },
 
-  // Single menu toggle button (positioned above overlay)
   menuBtnContainer: {
     position: 'absolute',
-    top: spacing.xl4,
+    top: spacing.base,
     right: spacing.xl3,
     zIndex: 10,
     elevation: 10,
@@ -93,15 +91,13 @@ export const styles = StyleSheet.create({
     height: 32,
   },
 
-  // Content
   content: {
     paddingBottom: spacing.xl5,
     backgroundColor: 'transparent',
   },
 
-  // Hero
   profileHero: {
-    paddingTop: spacing.base,
+    paddingTop: 0,
     paddingHorizontal: spacing.xl8,
     paddingBottom: spacing.xl3,
     alignItems: 'center',
@@ -139,6 +135,11 @@ export const styles = StyleSheet.create({
     borderRadius: radii.xl,
     backgroundColor: PROFILE_COLORS.goldBright,
   },
+  avatarShimmerWrap: {
+    flex: 1,
+    borderRadius: radii.lg,
+    overflow: 'hidden',
+  },
   avatarInner: {
     flex: 1,
     borderRadius: radii.lg,
@@ -166,7 +167,6 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Section card (treasury)
   sectionCard: {
     marginTop: spacing.xl3,
     marginHorizontal: spacing.xl5,
@@ -227,7 +227,6 @@ export const styles = StyleSheet.create({
     color: PROFILE_COLORS.cyanDeep,
   },
 
-  // Rig card
   rigCard: {
     marginTop: spacing.xl2,
     marginHorizontal: spacing.xl5,
@@ -327,7 +326,6 @@ export const styles = StyleSheet.create({
     letterSpacing: letterSpacing.snug,
   },
 
-  // Activity
   activitySection: {
     marginTop: spacing.xl2,
     paddingHorizontal: spacing.xl5,

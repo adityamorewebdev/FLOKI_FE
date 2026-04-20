@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ScreenBackground from '../../components/common/ScreenBackground';
+import CenterHero from '../../components/rewards-screen/CenterHero';
+import TopBanner from '../../components/rewards-screen/TopBanner';
 import { styles } from '../../components/rewards-screen/styles';
 import {
   fetchDailyRewardStatus,
@@ -24,19 +26,21 @@ const DailyRewardCard = ({
   amount,
   onClaim,
   loading,
+  centered = false,
 }: {
   day: number;
   status: 'locked' | 'unlocked' | 'claimed';
   amount: string;
   onClaim: (day: number) => void;
   loading: boolean;
+  centered?: boolean;
 }) => {
   const isClaimed = status === 'claimed';
   const isUnlocked = status === 'unlocked';
   const isLocked = status === 'locked';
 
   return (
-    <View style={styles.cardSlot}>
+    <View style={[styles.cardSlot, centered && styles.cardSlotCentered]}>
       <Pressable
         onPress={() => isUnlocked && onClaim(day)}
         disabled={!isUnlocked || loading}
@@ -134,14 +138,8 @@ const RewardsScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={{ alignItems: 'center', marginVertical: 20 }}>
-            <Text style={{ fontSize: 32, fontWeight: '900', color: palette.gold, letterSpacing: 2 }}>
-              DAILY REWARDS
-            </Text>
-            <Text style={{ color: palette.bone, fontSize: 14, marginTop: 4 }}>
-              Claim your hoard every 24 hours
-            </Text>
-          </View>
+          <TopBanner />
+          <CenterHero />
 
           {loading && !rewardData ? (
             <ActivityIndicator size="large" color={palette.gold} style={{ marginTop: 40 }} />
@@ -155,6 +153,7 @@ const RewardsScreen = () => {
                   amount={getDayAmount(index)}
                   onClaim={handleClaim}
                   loading={claimingDay === item.day}
+                  centered={item.day === 7}
                 />
               ))}
             </View>

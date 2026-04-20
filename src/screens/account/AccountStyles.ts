@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StatusBar, StyleSheet } from 'react-native';
 import {
   fontSize,
   fontWeight,
@@ -9,6 +9,9 @@ import {
   radii,
   spacing,
 } from '../../theme';
+
+const androidTopInset =
+  Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 
 export const PROFILE_COLORS = {
   screenBgTop: premiumColors.deepNavy,
@@ -59,6 +62,7 @@ export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
+    paddingTop: androidTopInset,
   },
   scroll: {
     flex: 1,

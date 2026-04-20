@@ -26,8 +26,8 @@ export const styles = StyleSheet.create({
   bannerWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
-    marginBottom: 4,
+    marginTop: 28,
+    marginBottom: 18,
     position: 'relative',
   },
   bannerHalo: {
@@ -177,8 +177,8 @@ export const styles = StyleSheet.create({
     height: 220,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -30,
-    marginBottom: -20,
+    marginTop: 0,
+    marginBottom: -12,
     position: 'relative',
     overflow: 'hidden',
   },

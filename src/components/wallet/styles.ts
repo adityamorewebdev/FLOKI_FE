@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StatusBar, StyleSheet } from 'react-native';
 import {
   colors,
   fontSize,
@@ -10,10 +10,14 @@ import {
   radii,
 } from '../../theme';
 
+const androidTopInset =
+  Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
+    paddingTop: androidTopInset,
   },
   scroll: {
     flex: 1,

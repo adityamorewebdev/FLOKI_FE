@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ScreenBackground from '../../components/common/ScreenBackground';
+import CenterHero from '../../components/rewards-screen/CenterHero';
+import TopBanner from '../../components/rewards-screen/TopBanner';
 import { styles } from '../../components/rewards-screen/styles';
 import {
   fetchDailyRewardStatus,
@@ -134,10 +136,10 @@ const RewardsScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={{ alignItems: 'center', marginVertical: 20 }}>
-            <Text style={{ fontSize: 32, fontWeight: '900', color: palette.gold, letterSpacing: 2 }}>
-              DAILY REWARDS
-            </Text>
+          <TopBanner />
+          <CenterHero />
+
+          <View style={{ alignItems: 'center', marginBottom: 20 }}>
             <Text style={{ color: palette.bone, fontSize: 14, marginTop: 4 }}>
               Claim your hoard every 24 hours
             </Text>

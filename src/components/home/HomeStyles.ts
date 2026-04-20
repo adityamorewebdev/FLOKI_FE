@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StatusBar, StyleSheet } from 'react-native';
 import {
   COLORS,
   colors,
@@ -14,11 +14,15 @@ import {
 
 export { COLORS };
 
+const androidTopInset =
+  Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+
 export const styles = StyleSheet.create({
   // Root styles
   safeArea: {
     flex: 1,
     backgroundColor: premiumColors.ink,
+    paddingTop: androidTopInset,
   },
   screenRoot: {
     flex: 1,

@@ -5,7 +5,12 @@ import Shimmer from '../common/Shimmer';
 import UpgradeMultiplierModal from './UpgradeMultiplierModal';
 import UpgradeMiningModal from './UpgradeMiningModal';
 
-const PromoCards: React.FC = () => {
+type Props = {
+  currentMultiplier?: number;
+  onMultiplierUpgrade?: (multiplier: number) => void;
+};
+
+const PromoCards: React.FC<Props> = ({ currentMultiplier = 1, onMultiplierUpgrade }) => {
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [miningModalOpen, setMiningModalOpen] = useState(false);
 
@@ -16,7 +21,7 @@ const PromoCards: React.FC = () => {
         <Shimmer style={[styles.goldCard, styles.multiplierBg]}>
           <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
           <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
-          <Text style={styles.goldCardTitle}>x1</Text>
+          <Text style={styles.goldCardTitle}>x{currentMultiplier}</Text>
           <Text style={styles.goldCardCopy}>
             Boost your mining{'\n'}Upgrade Multiplier
           </Text>
@@ -43,6 +48,10 @@ const PromoCards: React.FC = () => {
       <UpgradeMultiplierModal
         visible={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
+        onUpgrade={(multiplier) => {
+          setUpgradeOpen(false);
+          onMultiplierUpgrade?.(multiplier);
+        }}
       />
       
       <UpgradeMiningModal

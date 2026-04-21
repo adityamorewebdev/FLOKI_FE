@@ -3,15 +3,13 @@ import { View, Text } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { styles } from './HomeStyles';
+import GradientAvatar from '../common/GradientAvatar';
 
 type Props = {
   coins: number;
   isMining: boolean;
   showCoins?: boolean;
 };
-
-const DEFAULT_AVATAR =
-  'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2F6ca6c04b-5186-44b1-b149-96084d349959?alt=media&token=09df017e-c0c3-45d4-b28e-0ec4a31d61fc';
 
 const formatPillCoins = (coins: number): string => {
   if (!Number.isFinite(coins) || coins <= 0) return '0.00000000';
@@ -21,19 +19,18 @@ const formatPillCoins = (coins: number): string => {
 };
 
 const TopHeader: React.FC<Props> = ({ coins, showCoins = true }) => {
-  const [photoURL, setPhotoURL] = useState<string | null>(
-    auth().currentUser?.photoURL ?? null,
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(
+    auth().currentUser,
   );
 
   useEffect(() => {
-    const unsub = auth().onAuthStateChanged((user: FirebaseAuthTypes.User | null) => {
-      setPhotoURL(user?.photoURL ?? null);
-    });
+    const unsub = auth().onAuthStateChanged((u) => setUser(u));
     return unsub;
   }, []);
 
   const displayCoins = showCoins ? coins : 0;
-  const avatarUri = photoURL || DEFAULT_AVATAR;
+  const photoURL = user?.photoURL ?? null;
+  const seed = user?.email || user?.displayName || 'floki';
 
   return (
     <View style={styles.statusRowWrap}>
@@ -47,11 +44,15 @@ const TopHeader: React.FC<Props> = ({ coins, showCoins = true }) => {
 
       {/* Avatar Chip */}
       <View style={styles.avatarChip}>
-        <FastImage
-          source={{ uri: avatarUri }}
-          style={styles.avatarImage}
-          resizeMode={FastImage.resizeMode.cover}
-        />
+        {photoURL ? (
+          <FastImage
+            source={{ uri: photoURL }}
+            style={styles.avatarImage}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        ) : (
+          <GradientAvatar seed={seed} size={40} borderRadius={20} />
+        )}
       </View>
     </View>
   );

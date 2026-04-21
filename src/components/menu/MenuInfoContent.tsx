@@ -10,6 +10,9 @@ import FaqMenuContent from './sections/FaqMenuContent';
 import NotificationMenuContent from './sections/NotificationMenuContent';
 import ReportMenuContent from './sections/ReportMenuContent';
 import TermsMenuContent from './sections/TermsMenuContent';
+import TransactionHistoryMenuContent from './sections/TransactionHistoryMenuContent';
+import LeaderDashboardMenuContent from './sections/LeaderDashboardMenuContent';
+import ReferralMenuContent from './sections/ReferralMenuContent';
 
 type Props = {
   section: MenuInfoSection;
@@ -29,6 +32,12 @@ const MenuInfoContent: React.FC<Props> = ({ section, onClose }) => {
         return <TermsMenuContent onClose={onClose} />;
       case 'connectUs':
         return <ConnectUsMenuContent onClose={onClose} />;
+      case 'transactionHistory':
+        return <TransactionHistoryMenuContent onClose={onClose} />;
+      case 'leaderDashboard':
+        return <LeaderDashboardMenuContent onClose={onClose} />;
+      case 'referral':
+        return <ReferralMenuContent onClose={onClose} />;
     }
   };
 

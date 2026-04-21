@@ -15,7 +15,7 @@ export const WalletStyles = StyleSheet.create({
     paddingBottom: 140,
   },
   section: {
-    marginTop: -spacing.xl,
+    marginTop: 0,
     marginBottom: spacing.xl8,
   },
   sectionTight: {

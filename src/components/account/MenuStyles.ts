@@ -1,18 +1,19 @@
 import { StyleSheet } from 'react-native';
+import { palette, premiumColors } from '../../theme';
+import { ASSET_URIS } from '../../utils/constants';
 
 export const MENU_COLORS = {
   overlayDim: 'rgba(0, 0, 0, 0.28)',
-  panelSolid: '#040b19',
+  panelSolid: premiumColors.navy,
   panelTint: 'rgba(4, 11, 25, 0.78)',
-  accent: '#c7a85c',
-  accentLine: 'rgba(199, 168, 92, 0.72)',
+  accent: palette.goldDeep,
+  accentLine: premiumColors.hairlineStrong,
   accentLineStrong: 'rgba(199, 168, 92, 0.8)',
-  foreground: '#f4f1e8',
+  foreground: palette.cream,
   titleShadow: 'rgba(0, 0, 0, 0.35)',
 };
 
-export const MENU_BG_URI =
-  'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2Fafac4ae2-d83f-402f-a419-c61bd133def6?alt=media&token=b36ddb37-ea10-41a8-8d74-7cc85200258f';
+export const MENU_BG_URI = ASSET_URIS.MENU_BACKGROUND;
 
 export const styles = StyleSheet.create({
   overlayDim: {

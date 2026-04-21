@@ -8,10 +8,12 @@ import ConfirmModal from '../common/ConfirmModal';
 import { firebaseSignOut } from '../../services/firebase';
 import { isMenuInfoSection } from '../menu/MenuInfoContent';
 import { AuthStackParamList } from '../../types/authTypes';
+import { deactivateAccount } from '../../services/authService';
 
-export type MenuItemKey =
+type MenuItemKey =
   | 'transactionHistory'
   | 'leaderDashboard'
+  | 'referral'
   | 'subscriptions'
   | 'notifications'
   | 'otherApps'
@@ -32,6 +34,7 @@ type MenuItem = {
 const MENU_ITEMS: MenuItem[] = [
   { key: 'transactionHistory', label: 'Transaction History', icon: 'history' },
   { key: 'leaderDashboard', label: 'Leader Dashboard', icon: 'crown-outline' },
+  { key: 'referral', label: 'Referral', icon: 'account-multiple-plus-outline' },
   { key: 'notifications', label: 'Notifications', icon: 'bell-outline' },
   { key: 'report', label: 'Report', icon: 'flag-outline' },
   { key: 'faq', label: 'FAQ', icon: 'book-open-page-variant-outline' },
@@ -51,6 +54,7 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const [logoutConfirmVisible, setLogoutConfirmVisible] = useState(false);
+  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
 
   const performLogout = async () => {
     setLogoutConfirmVisible(false);
@@ -62,9 +66,25 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
     }
   };
 
+  const performDeleteAccount = async () => {
+    setDeleteConfirmVisible(false);
+    try {
+      await deactivateAccount();
+      await firebaseSignOut();
+      onClose();
+      Alert.alert('Account Deleted', 'Your account has been deactivated. You will no longer be able to log in.');
+    } catch (error: any) {
+      Alert.alert('Action Failed', error?.message ?? 'Could not deactivate account. Please try again.');
+    }
+  };
+
   const handlePress = (key: MenuItemKey) => {
     if (key === 'logout') {
       setLogoutConfirmVisible(true);
+      return;
+    }
+    if (key === 'delete') {
+      setDeleteConfirmVisible(true);
       return;
     }
     if (isMenuInfoSection(key)) {
@@ -74,8 +94,8 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
     onSelect?.(key);
   };
 
-  if (!visible) {
-    return (
+  const Modals = () => (
+    <>
       <ConfirmModal
         visible={logoutConfirmVisible}
         title="LOGOUT"
@@ -84,7 +104,19 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
         onConfirm={performLogout}
         onCancel={() => setLogoutConfirmVisible(false)}
       />
-    );
+      <ConfirmModal
+        visible={deleteConfirmVisible}
+        title="DELETE ACCOUNT"
+        message="Do you really want to delete your account? This action will deactivate your account and you won't be able to log in again."
+        confirmLabel="DELETE"
+        onConfirm={performDeleteAccount}
+        onCancel={() => setDeleteConfirmVisible(false)}
+      />
+    </>
+  );
+
+  if (!visible) {
+    return <Modals />;
   }
 
   return (
@@ -127,14 +159,7 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
         </View>
       </ScrollView>
 
-      <ConfirmModal
-        visible={logoutConfirmVisible}
-        title="LOGOUT"
-        message="Are you sure you want to log out?"
-        confirmLabel="LOGOUT"
-        onConfirm={performLogout}
-        onCancel={() => setLogoutConfirmVisible(false)}
-      />
+      <Modals />
     </View>
   );
 };

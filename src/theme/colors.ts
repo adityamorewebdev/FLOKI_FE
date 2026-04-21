@@ -105,6 +105,7 @@ export const palette = {
   errorRed: '#FF6B6B',
   errorRedLight: '#FF8A8A',
   successGreen: '#51CF66',
+  successGreenLight: '#7AE092',
   warningYellow: '#FFD43B',
   googleRed: '#DB4437',
   googleRedDark: '#C23321',

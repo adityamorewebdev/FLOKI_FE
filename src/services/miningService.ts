@@ -34,6 +34,16 @@ export type MiningSession = {
   rateValue: number;
   flokiPerHour: number;
   ratePerSecond: number;
+  multiplierHistory?: MultiplierHistoryEntry[];
+};
+
+export type MultiplierHistoryEntry = {
+  multiplier: number;
+  startTime: string;
+  endTime?: string | null;
+  earnedPoints?: number;
+  expectedPoints?: number;
+  duration?: number;
 };
 
 export type ClaimResult = {
@@ -113,10 +123,25 @@ export const fetchMiningStatus = async (): Promise<MiningSession | null> => {
   return data.session;
 };
 
-export const startMining = async (): Promise<MiningSession> => {
+export type StartMiningInput = {
+  durationSeconds: number;
+  multiplier: number;
+};
+
+export const startMining = async (input?: StartMiningInput): Promise<MiningSession> => {
   const data = await request<{ success: boolean; session: MiningSession }>(
     API_ENDPOINTS.MINING_START,
     'POST',
+    input,
+  );
+  return data.session;
+};
+
+export const updateMiningMultiplier = async (multiplier: number): Promise<MiningSession> => {
+  const data = await request<{ success: boolean; session: MiningSession }>(
+    API_ENDPOINTS.MINING_MULTIPLIER,
+    'POST',
+    { multiplier },
   );
   return data.session;
 };
@@ -146,6 +171,17 @@ export const fetchPendingWithdrawals = async (): Promise<WithdrawalRecord[]> => 
 };
 
 /**
+ * Fetch all completed (paid) withdrawals for the wallet paid tab.
+ */
+export const fetchPaidWithdrawals = async (): Promise<WithdrawalRecord[]> => {
+  const data = await request<{ success: boolean; withdrawals: WithdrawalRecord[] }>(
+    API_ENDPOINTS.WALLET_WITHDRAWALS_PAID,
+    'GET',
+  );
+  return data.withdrawals;
+};
+
+/**
  * Aggregated wallet balance — SUM of Reward.totalEarned where status='claimed'.
  * Withdrawn rewards are NOT included.
  */
@@ -157,30 +193,75 @@ export const fetchWalletBalance = async (): Promise<number> => {
   return data.walletBalance;
 };
 
-export type ExploitRecord = {
-  id: string;
-  type: 'mining' | 'withdrawal';
-  heading: string;
-  time: string;
-  value: number;
-  positive: boolean;
-};
-
 export type AccountStats = {
   totalWithdrawal: number;
   miningSpeed: string;
-  recentExploits: ExploitRecord[];
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  userId: string | null;
+  name: string;
+  email: string;
+  imageUrl: string;
+  totalEarned: number;
+};
+
+export type TransactionPage = {
+  transactions: TransactionRecord[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 };
 
 /**
- * Fetch full transaction ledger.
+ * Fetch full transaction ledger (legacy, non-paginated).
  */
 export const fetchTransactionHistory = async (): Promise<TransactionRecord[]> => {
   const data = await request<{ success: boolean; transactions: TransactionRecord[] }>(
-    API_ENDPOINTS.MINING_HISTORY,
+    `${API_ENDPOINTS.MINING_HISTORY}?page=1&limit=1000`,
     'GET',
   );
   return data.transactions;
+};
+
+/**
+ * Fetch a single page of transactions (10 per page by default).
+ */
+export const fetchTransactionPage = async (
+  page = 1,
+  limit = 10,
+): Promise<TransactionPage> => {
+  const data = await request<{
+    success: boolean;
+    transactions: TransactionRecord[];
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  }>(
+    `${API_ENDPOINTS.MINING_HISTORY}?page=${page}&limit=${limit}`,
+    'GET',
+  );
+  return {
+    transactions: data.transactions,
+    page: data.page,
+    limit: data.limit,
+    total: data.total,
+    totalPages: data.totalPages,
+  };
+};
+
+/**
+ * Fetch top lifetime earners for the leaderboard.
+ */
+export const fetchLeaderboard = async (limit = 10): Promise<LeaderboardEntry[]> => {
+  const data = await request<{ success: boolean; leaderboard: LeaderboardEntry[] }>(
+    `${API_ENDPOINTS.MINING_LEADERBOARD}?limit=${limit}`,
+    'GET',
+  );
+  return data.leaderboard;
 };
 
 /**
@@ -203,6 +284,23 @@ export const computeLiveCoins = (
   nowMs: number,
 ): number => {
   const startMs = new Date(session.startTime).getTime();
+  if (Array.isArray(session.multiplierHistory) && session.multiplierHistory.length > 0) {
+    return session.multiplierHistory.reduce((total, entry) => {
+      const segmentStart = new Date(entry.startTime).getTime();
+      const storedDurationMs = entry.duration && entry.duration > 0
+        ? segmentStart + entry.duration * 1000
+        : null;
+      const rawSegmentEnd = entry.endTime
+        ? new Date(entry.endTime).getTime()
+        : storedDurationMs || nowMs;
+      const segmentEnd = Math.min(rawSegmentEnd, nowMs, startMs + session.durationSeconds * 1000);
+      const elapsedSec = Math.max(0, Math.floor((segmentEnd - segmentStart) / 1000));
+      const rateValue = session.baseDollarValue / session.coinPrice;
+      const ratePerSecond = (rateValue * entry.multiplier) / 3600;
+      return total + elapsedSec * ratePerSecond;
+    }, 0);
+  }
+
   const elapsedSec = Math.max(
     0,
     Math.min(

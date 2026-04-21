@@ -12,6 +12,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import ScreenBackground from '../../components/common/ScreenBackground';
 import CenterHero from '../../components/rewards-screen/CenterHero';
 import TopBanner from '../../components/rewards-screen/TopBanner';
+import RewardClaimedModal from '../../components/rewards-screen/RewardClaimedModal';
 import { styles } from '../../components/rewards-screen/styles';
 import {
   fetchDailyRewardStatus,
@@ -93,6 +94,7 @@ const RewardsScreen = () => {
     coinPrice: number;
     multipliers: number[];
   } | null>(null);
+  const [claimedInfo, setClaimedInfo] = useState<{ day: number; amount: string } | null>(null);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -111,24 +113,25 @@ const RewardsScreen = () => {
     loadStatus();
   }, [loadStatus]);
 
+  const getDayAmount = (dayIndex: number) => {
+    if (!rewardData) return '0.0000000000';
+    const multiplier = rewardData.multipliers[dayIndex] || 0;
+    const value = multiplier * rewardData.coinPrice;
+    return value.toFixed(10);
+  };
+
   const handleClaim = async (day: number) => {
     try {
       setClaimingDay(day);
       await claimDailyReward(day);
-      Alert.alert('Success', `Day ${day} reward claimed!`);
+      const amount = getDayAmount(day - 1);
+      setClaimedInfo({ day, amount });
       await loadStatus();
     } catch (err: any) {
       Alert.alert('Claim Failed', err.message);
     } finally {
       setClaimingDay(null);
     }
-  };
-
-  const getDayAmount = (dayIndex: number) => {
-    if (!rewardData) return '0.0000000000';
-    const multiplier = rewardData.multipliers[dayIndex] || 0;
-    const value = multiplier * rewardData.coinPrice;
-    return value.toFixed(10);
   };
 
   return (
@@ -160,6 +163,12 @@ const RewardsScreen = () => {
           )}
         </ScrollView>
       </SafeAreaView>
+      <RewardClaimedModal
+        visible={claimedInfo !== null}
+        day={claimedInfo?.day ?? 0}
+        amount={claimedInfo?.amount ?? ''}
+        onClose={() => setClaimedInfo(null)}
+      />
     </ScreenBackground>
   );
 };

@@ -6,12 +6,13 @@
 
 import { StyleSheet } from 'react-native';
 import { FONTS, SPACING, BORDER_RADIUS } from '../../utils/constants';
+import { palette, premiumColors } from '../../theme';
 
 const styles = StyleSheet.create({
   // === Root ===
   container: {
     flex: 1,
-    backgroundColor: '#020617',
+    backgroundColor: premiumColors.ink,
   },
   flex1: {
     flex: 1,
@@ -27,7 +28,7 @@ const styles = StyleSheet.create({
   // === Background layers (simulated gradient) ===
   bgLayer1: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#040B1A',
+    backgroundColor: premiumColors.navy,
     opacity: 0.6,
   },
   bgLayer2: {
@@ -36,7 +37,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: '50%',
-    backgroundColor: '#071226',
+    backgroundColor: premiumColors.deepNavy,
     opacity: 0.5,
   },
 
@@ -48,7 +49,7 @@ const styles = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 200,
-    backgroundColor: '#D4AF37',
+    backgroundColor: premiumColors.gold,
     opacity: 0.1,
   },
   glowBottomLeft: {
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 220,
-    backgroundColor: '#C89B2B',
+    backgroundColor: premiumColors.goldMuted,
     opacity: 0.08,
   },
 
@@ -167,13 +168,13 @@ const styles = StyleSheet.create({
   headerAccent: {
     fontSize: FONTS.sizes.xs,
     fontWeight: FONTS.weights.bold,
-    color: '#E6C86A',
+    color: premiumColors.goldLight,
     letterSpacing: 2,
     textTransform: 'uppercase',
     marginBottom: SPACING.xs,
   },
   headerTitle: {
-    color: '#F5E7B2',
+    color: palette.wheat,
     fontSize: FONTS.sizes.xxxl,
     fontWeight: FONTS.weights.extrabold,
     marginBottom: SPACING.xs,
@@ -195,18 +196,18 @@ const styles = StyleSheet.create({
     height: 44,
     alignSelf: 'center',
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: '#D4A832',
+    backgroundColor: premiumColors.goldMuted,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING.xs,
-    shadowColor: '#E6C86A',
+    shadowColor: premiumColors.goldLight,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.22,
     shadowRadius: 6,
     elevation: 4,
   },
   loginButtonText: {
-    color: '#0A0F1C',
+    color: premiumColors.navy,
     fontSize: FONTS.sizes.sm,
     fontWeight: FONTS.weights.bold,
     letterSpacing: 0.5,
@@ -243,10 +244,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: SPACING.xs,
     marginBottom: SPACING.sm,
-    backgroundColor: '#090D13',
+    backgroundColor: palette.shadow,
     borderWidth: 1.5,
-    borderColor: '#F4B63F',
-    shadowColor: '#F4B63F',
+    borderColor: palette.amberBand,
+    shadowColor: palette.amberBand,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.46,
     shadowRadius: 10,
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
   errorAlertText: {
     flex: 1,
     fontSize: FONTS.sizes.xs,
-    color: '#FF8A8A',
+    color: palette.errorRedLight,
     fontWeight: FONTS.weights.medium,
     lineHeight: 18,
   },
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
   footerLink: {
     fontSize: FONTS.sizes.sm,
     fontWeight: FONTS.weights.bold,
-    color: '#E6C86A',
+    color: premiumColors.goldLight,
     marginLeft: SPACING.xs,
   },
 });

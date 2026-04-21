@@ -33,6 +33,7 @@ import {
 } from '../../services/firebase';
 import { registerUser, googleAuthUser } from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { palette, premiumColors } from '../../theme';
 import styles from './RegisterStyles';
 
 type RegisterScreenProps = {
@@ -43,6 +44,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   // === Form State ===
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -74,6 +76,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     setEmail(lowercaseEmail);
     setApiError('');
     setErrors(prev => ({ ...prev, email: validateEmail(lowercaseEmail) }));
+  }, []);
+
+  const handleReferralCodeChange = useCallback((text: string) => {
+    setReferralCode(text.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+    setApiError('');
   }, []);
 
   /** Handle password input */
@@ -163,6 +170,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         fullName.trim(),
         email.toLowerCase().trim(),
         idToken,
+        referralCode,
       );
 
       if (response.success) {
@@ -202,6 +210,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         firebaseUser.displayName || '',
         firebaseUser.email || '',
         idToken,
+        referralCode,
       );
 
       if (response.success) {
@@ -236,7 +245,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#020617" />
+      <StatusBar barStyle="light-content" backgroundColor={premiumColors.ink} />
 
       {/* Background layers */}
       <View pointerEvents="none" style={styles.bgLayer1} />
@@ -370,6 +379,16 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               />
             </View>
 
+            <CustomInput
+              label="Referral Code (Optional)"
+              placeholder="Optional invite code"
+              value={referralCode}
+              onChangeText={handleReferralCodeChange}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              editable={!isAnyLoading}
+            />
+
             {/* Register Button — solid gold */}
             <TouchableOpacity
               activeOpacity={0.85}
@@ -381,7 +400,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               ]}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#0A0F1C" />
+                <ActivityIndicator size="small" color={premiumColors.navy} />
               ) : (
                 <Text style={styles.registerButtonText}>Create Account</Text>
               )}
@@ -406,12 +425,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             >
               <View style={styles.googleButtonCore}>
                 {googleLoading ? (
-                  <ActivityIndicator size="small" color="#E6C86A" />
+                  <ActivityIndicator size="small" color={premiumColors.goldLight} />
                 ) : (
                   <MaterialCommunityIcons
                     name="google"
                     size={26}
-                    color="#FFFFFF"
+                    color={palette.white}
                   />
                 )}
               </View>

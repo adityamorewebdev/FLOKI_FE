@@ -1,4 +1,9 @@
 {
   "name": "FLOKI_FE",
-  "displayName": "FLOKI_FE"
+  "displayName": "FLOKI_FE",
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-5465130983588230~7381366412",
+    "ios_app_id": "ca-app-pub-5465130983588230~7381366412"
+  }
 }
+

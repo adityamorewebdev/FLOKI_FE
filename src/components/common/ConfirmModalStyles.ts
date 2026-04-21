@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
+import { colors, palette, premiumColors, radii, spacing } from '../../theme';
 
 export const CONFIRM_COLORS = {
-  backdrop: 'rgba(0, 0, 0, 0.65)',
-  panel: '#040b19',
-  accent: '#c7a85c',
-  accentLine: 'rgba(199, 168, 92, 0.72)',
+  backdrop: colors.overlay.modalScrim,
+  panel: premiumColors.navy,
+  accent: palette.goldDeep,
+  accentLine: premiumColors.hairlineStrong,
   accentLineStrong: 'rgba(199, 168, 92, 0.8)',
-  foreground: '#f4f1e8',
+  foreground: palette.cream,
 };
 
 export const styles = StyleSheet.create({
@@ -15,7 +16,7 @@ export const styles = StyleSheet.create({
     backgroundColor: CONFIRM_COLORS.backdrop,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: spacing.xl6,
   },
   card: {
     width: '100%',
@@ -23,10 +24,10 @@ export const styles = StyleSheet.create({
     backgroundColor: CONFIRM_COLORS.panel,
     borderWidth: 1,
     borderColor: CONFIRM_COLORS.accentLineStrong,
-    borderRadius: 12,
-    paddingHorizontal: 22,
-    paddingTop: 22,
-    paddingBottom: 16,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.xl5,
+    paddingTop: spacing.xl5,
+    paddingBottom: spacing.xl3,
   },
   title: {
     fontSize: 20,
@@ -38,15 +39,15 @@ export const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: CONFIRM_COLORS.accentLine,
-    marginTop: 12,
-    marginBottom: 14,
+    marginTop: spacing.md,
+    marginBottom: spacing.lg,
   },
   message: {
     fontSize: 15,
     lineHeight: 21,
     color: CONFIRM_COLORS.foreground,
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl4,
   },
   actions: {
     flexDirection: 'row',
@@ -54,21 +55,21 @@ export const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    paddingVertical: 11,
-    borderRadius: 8,
+    paddingVertical: spacing.md,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
   btnCancel: {
     borderColor: CONFIRM_COLORS.accentLineStrong,
-    backgroundColor: 'transparent',
-    marginRight: 8,
+    backgroundColor: colors.background.transparent,
+    marginRight: spacing.base,
   },
   btnConfirm: {
     borderColor: CONFIRM_COLORS.accent,
     backgroundColor: CONFIRM_COLORS.accent,
-    marginLeft: 8,
+    marginLeft: spacing.base,
   },
   btnTextCancel: {
     fontSize: 14,

@@ -3,7 +3,10 @@ export type MenuInfoSection =
   | 'report'
   | 'faq'
   | 'terms'
-  | 'connectUs';
+  | 'connectUs'
+  | 'transactionHistory'
+  | 'leaderDashboard'
+  | 'referral';
 
 const MENU_INFO_SECTIONS: MenuInfoSection[] = [
   'notifications',
@@ -11,6 +14,9 @@ const MENU_INFO_SECTIONS: MenuInfoSection[] = [
   'faq',
   'terms',
   'connectUs',
+  'transactionHistory',
+  'leaderDashboard',
+  'referral',
 ];
 
 export const isMenuInfoSection = (key: string): key is MenuInfoSection =>

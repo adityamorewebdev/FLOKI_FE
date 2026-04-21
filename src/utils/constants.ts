@@ -10,6 +10,24 @@
 import { FirebaseErrorMap } from '../types/authTypes';
 import { palette, fontSize, fontWeight, spacing, radii } from '../theme';
 
+import { 
+  API_BASE_URL as ENV_API_BASE_URL, 
+  GOOGLE_WEB_CLIENT_ID as ENV_GOOGLE_WEB_CLIENT_ID,
+  ADMOB_BANNER_ID as ENV_ADMOB_BANNER_ID,
+  ADMOB_INTERSTITIAL_ID as ENV_ADMOB_INTERSTITIAL_ID
+} from '@env';
+
+// ========================
+// Assets & URIs
+// ========================
+
+export const ASSET_URIS = {
+  MENU_BACKGROUND: 'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2Fafac4ae2-d83f-402f-a419-c61bd133def6?alt=media&token=b36ddb37-ea10-41a8-8d74-7cc85200258f',
+  LEADERBOARD_DEFAULT_AVATAR: 'https://firebasestorage.googleapis.com/v0/b/banani-prod.appspot.com/o/reference-images%2F6ca6c04b-5186-44b1-b149-96084d349959?alt=media&token=09df017e-c0c3-45d4-b28e-0ec4a31d61fc',
+  DRAGON_HOARD_BANNER: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD8f8jh3vech8aMLwoEy-Yn17fS2DizSK3iQrjLcMT-cwcVh0jSPu1_TSSHldxeNbJuj6lj4YaWXJftA1gEWlCe8Xam2kUQDyb5canvaBGA4ug_w4dL95D-6M_9x-Ad2M04iMaS2h_0qGxq659h3RJGwrQ8MiSwIMS_R9ybmV3Q469vOVQQYMNQdCRbc2OsmPxCizze434HrXhQGKMOTiV0gmYCQQFJ3UkcGRsbCDlx88m63XkxqpwB9WtCgUXC8DwC9ay-VguxPyU',
+} as const;
+
+
 // ========================
 // API Configuration
 // ========================
@@ -20,15 +38,15 @@ import { palette, fontSize, fontWeight, spacing, radii } from '../theme';
  * For iOS simulator, use localhost
  * For physical device, use your machine's local IP address
  */
-export const API_BASE_URL = 'http://10.0.2.2:3000';
+export const API_BASE_URL = ENV_API_BASE_URL || 'http://10.0.2.2:3000';
 
-/**
- * Google Sign-In Web Client ID
- * Get this from: Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration → Web client ID
- * Replace the placeholder below with your actual Web Client ID.
- */
-export const GOOGLE_WEB_CLIENT_ID =
-  '987582090672-or898e4o7g0vb05fn8km7bc33306bgdf.apps.googleusercontent.com';
+export const GOOGLE_WEB_CLIENT_ID = ENV_GOOGLE_WEB_CLIENT_ID || '';
+
+// AdMob Configuration
+export const ADMOB_BANNER_ID = ENV_ADMOB_BANNER_ID || 'ca-app-pub-5465130983588230/6124111754';
+export const ADMOB_INTERSTITIAL_ID = ENV_ADMOB_INTERSTITIAL_ID || 'ca-app-pub-5465130983588230/9657222140';
+
+
 
 // Auth API endpoints
 export const API_ENDPOINTS = {
@@ -37,14 +55,20 @@ export const API_ENDPOINTS = {
   GOOGLE: `${API_BASE_URL}/api/auth/google`,
   MINING_STATUS: `${API_BASE_URL}/api/mining/status`,
   MINING_START: `${API_BASE_URL}/api/mining/start`,
+  MINING_MULTIPLIER: `${API_BASE_URL}/api/mining/multiplier`,
   MINING_CLAIM: `${API_BASE_URL}/api/mining/claim`,
   MINING_WITHDRAW: `${API_BASE_URL}/api/mining/withdraw`,
   WALLET_BALANCE: `${API_BASE_URL}/api/mining/wallet`,
   WALLET_WITHDRAWALS_PENDING: `${API_BASE_URL}/api/mining/withdrawals/pending`,
+  WALLET_WITHDRAWALS_PAID: `${API_BASE_URL}/api/mining/withdrawals/paid`,
   MINING_HISTORY: `${API_BASE_URL}/api/mining/history`,
+  MINING_LEADERBOARD: `${API_BASE_URL}/api/mining/leaderboard`,
   ACCOUNT_STATS: `${API_BASE_URL}/api/mining/account-stats`,
   DAILY_REWARDS_STATUS: `${API_BASE_URL}/api/daily-rewards/status`,
   DAILY_REWARDS_CLAIM: `${API_BASE_URL}/api/daily-rewards/claim`,
+  GIFT_CLAIM: `${API_BASE_URL}/api/gift/claim`,
+  REFERRAL_SUMMARY: `${API_BASE_URL}/api/referrals/summary`,
+  DEACTIVATE: `${API_BASE_URL}/api/auth`,
 } as const;
 
 // Mining configuration (frontend mirror — must match backend)

@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
   },
   trailingAction: {
     paddingHorizontal: SPACING.md,
-    height: '100%',
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
   },

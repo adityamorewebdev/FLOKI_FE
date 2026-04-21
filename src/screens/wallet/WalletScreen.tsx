@@ -15,6 +15,7 @@ import ScreenBackground from '../../components/common/ScreenBackground';
 import TotalEarningsCard from '../../components/wallet/TotalEarningsCard';
 import WithdrawButton from '../../components/wallet/WithdrawButton';
 import AdMobBanner from '../../components/common/AdMobBanner';
+import LoadingScreen from '../../components/common/LoadingScreen';
 
 import StatusTabs, { TxStatus } from '../../components/wallet/StatusTabs';
 import TransactionHistory from '../../components/wallet/TransactionHistory';
@@ -211,8 +212,8 @@ const WalletScreen: React.FC = () => {
     try {
       const balance = await fetchWalletBalance();
       setTotalBalance(balance);
-    } catch (err: any) {
-      console.warn('[Wallet] balance load failed:', err?.message);
+    } catch {
+      // Balance fetch failed — preserve last-known value; UI falls back gracefully.
     }
   }, []);
 
@@ -220,8 +221,8 @@ const WalletScreen: React.FC = () => {
     try {
       const list = await fetchPendingWithdrawals();
       setPendingWithdrawals(list);
-    } catch (err: any) {
-      console.warn('[Wallet] pending withdrawals load failed:', err?.message);
+    } catch {
+      // Pending list fetch failed — empty/previous list remains displayed.
     }
   }, []);
 
@@ -229,8 +230,8 @@ const WalletScreen: React.FC = () => {
     try {
       const list = await fetchPaidWithdrawals();
       setPaidWithdrawals(list);
-    } catch (err: any) {
-      console.warn('[Wallet] paid withdrawals load failed:', err?.message);
+    } catch {
+      // Paid list fetch failed — empty/previous list remains displayed.
     }
   }, []);
 
@@ -428,6 +429,12 @@ const WalletScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+
+      <LoadingScreen
+        visible={loading || withdrawBusy}
+        overlay
+        message={withdrawBusy ? 'Submitting withdrawal…' : 'Loading wallet…'}
+      />
     </ScreenBackground>
   );
 };

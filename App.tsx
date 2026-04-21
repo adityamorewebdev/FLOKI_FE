@@ -12,11 +12,7 @@ export default function App(): React.JSX.Element {
     configureGoogleSignIn(GOOGLE_WEB_CLIENT_ID);
 
     // Initialize Mobile Ads
-    mobileAds()
-      .initialize()
-      .then(adapterStatuses => {
-        console.log('Mobile Ads Initialized:', adapterStatuses);
-      });
+    mobileAds().initialize();
   }, []);
 
 

@@ -33,6 +33,7 @@ import {
 } from '../../services/firebase';
 import { registerUser, googleAuthUser } from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
 import styles from './RegisterStyles';
 
@@ -449,6 +450,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <LoadingScreen
+        visible={isAnyLoading}
+        overlay
+        message={googleLoading ? 'Signing in with Google…' : 'Creating your account…'}
+      />
     </View>
   );
 };

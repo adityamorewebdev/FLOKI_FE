@@ -45,6 +45,15 @@ export const styles = StyleSheet.create({
   inputWithIcon: {
     paddingLeft: SPACING.sm,
   },
+  inputWithTrailingAction: {
+    paddingRight: SPACING.sm,
+  },
+  trailingAction: {
+    paddingHorizontal: SPACING.md,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',

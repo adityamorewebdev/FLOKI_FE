@@ -435,6 +435,11 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 7 },
     elevation: 6,
   },
+  cardShimmerWrap: {
+    flex: 1,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
   cardInner: {
     flex: 1,
     borderRadius: 6,

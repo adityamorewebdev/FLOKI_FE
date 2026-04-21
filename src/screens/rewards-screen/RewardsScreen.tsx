@@ -5,7 +5,6 @@ import {
   ScrollView,
   Text,
   Pressable,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -13,6 +12,8 @@ import ScreenBackground from '../../components/common/ScreenBackground';
 import CenterHero from '../../components/rewards-screen/CenterHero';
 import TopBanner from '../../components/rewards-screen/TopBanner';
 import RewardClaimedModal from '../../components/rewards-screen/RewardClaimedModal';
+import LoadingScreen from '../../components/common/LoadingScreen';
+import Shimmer from '../../components/common/Shimmer';
 import { styles } from '../../components/rewards-screen/styles';
 import {
   fetchDailyRewardStatus,
@@ -40,6 +41,41 @@ const DailyRewardCard = ({
   const isUnlocked = status === 'unlocked';
   const isLocked = status === 'locked';
 
+  const cardContent = (
+    <>
+      <View style={styles.cardInner}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardDayText}>DAY {day}</Text>
+        </View>
+
+        <View style={styles.cardDivider} />
+
+        <View style={styles.cardBody}>
+          {isClaimed ? (
+            <MaterialCommunityIcons name="check-circle" size={40} color={palette.successGreen} />
+          ) : isLocked ? (
+            <View style={styles.lockCoins}>
+              <MaterialCommunityIcons name="lock" size={30} color={palette.amberDeep} />
+            </View>
+          ) : (
+            <MaterialCommunityIcons name="gift" size={40} color={palette.gold} />
+          )}
+        </View>
+
+        <View style={styles.cardFooter}>
+          <Text style={isLocked ? styles.cardAmountLocked : styles.cardAmount}>
+            {amount} FLOKI
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.cardCornerTL} />
+      <View style={styles.cardCornerTR} />
+      <View style={styles.cardCornerBL} />
+      <View style={styles.cardCornerBR} />
+    </>
+  );
+
   return (
     <View style={[styles.cardSlot, centered && styles.cardSlotCentered]}>
       <Pressable
@@ -51,36 +87,11 @@ const DailyRewardCard = ({
           pressed && { opacity: 0.8 },
         ]}
       >
-        <View style={styles.cardInner}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardDayText}>DAY {day}</Text>
-          </View>
-
-          <View style={styles.cardDivider} />
-
-          <View style={styles.cardBody}>
-            {isClaimed ? (
-              <MaterialCommunityIcons name="check-circle" size={40} color={palette.successGreen} />
-            ) : isLocked ? (
-              <View style={styles.lockCoins}>
-                <MaterialCommunityIcons name="lock" size={30} color={palette.amberDeep} />
-              </View>
-            ) : (
-              <MaterialCommunityIcons name="gift" size={40} color={palette.gold} />
-            )}
-          </View>
-
-          <View style={styles.cardFooter}>
-            <Text style={isLocked ? styles.cardAmountLocked : styles.cardAmount}>
-              {amount} FLOKI
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.cardCornerTL} />
-        <View style={styles.cardCornerTR} />
-        <View style={styles.cardCornerBL} />
-        <View style={styles.cardCornerBR} />
+        {isUnlocked ? (
+          <Shimmer style={styles.cardShimmerWrap}>{cardContent}</Shimmer>
+        ) : (
+          cardContent
+        )}
       </Pressable>
     </View>
   );
@@ -101,8 +112,7 @@ const RewardsScreen = () => {
       setLoading(true);
       const data = (await fetchDailyRewardStatus()) as any;
       setRewardData(data);
-    } catch (err: any) {
-      console.warn('[DailyRewards] load failed:', err.message);
+    } catch {
       Alert.alert('Error', 'Failed to load daily rewards status.');
     } finally {
       setLoading(false);
@@ -144,11 +154,9 @@ const RewardsScreen = () => {
           <TopBanner />
           <CenterHero />
 
-          {loading && !rewardData ? (
-            <ActivityIndicator size="large" color={palette.gold} style={{ marginTop: 40 }} />
-          ) : (
+          {rewardData ? (
             <View style={styles.grid}>
-              {rewardData?.status.map((item, index) => (
+              {rewardData.status.map((item, index) => (
                 <DailyRewardCard
                   key={item.day}
                   day={item.day}
@@ -160,7 +168,7 @@ const RewardsScreen = () => {
                 />
               ))}
             </View>
-          )}
+          ) : null}
         </ScrollView>
       </SafeAreaView>
       <RewardClaimedModal
@@ -168,6 +176,11 @@ const RewardsScreen = () => {
         day={claimedInfo?.day ?? 0}
         amount={claimedInfo?.amount ?? ''}
         onClose={() => setClaimedInfo(null)}
+      />
+      <LoadingScreen
+        visible={(loading && !rewardData) || claimingDay !== null}
+        overlay
+        message={claimingDay !== null ? 'Claiming reward…' : 'Loading daily rewards…'}
       />
     </ScreenBackground>
   );

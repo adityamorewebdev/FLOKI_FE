@@ -42,6 +42,7 @@ import {
 } from '../../services/firebase';
 import { loginUser, googleAuthUser } from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
 import styles from './LoginStyles';
 
@@ -343,6 +344,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <LoadingScreen
+        visible={isAnyLoading}
+        overlay
+        message={googleLoading ? 'Signing in with Google…' : 'Signing you in…'}
+      />
     </View>
   );
 };

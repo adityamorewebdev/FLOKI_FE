@@ -13,6 +13,7 @@ import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import ScreenBackground from '../../components/common/ScreenBackground';
 import Shimmer from '../../components/common/Shimmer';
 import GradientAvatar from '../../components/common/GradientAvatar';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import Menu from '../../components/account/Menu';
 import { PROFILE_COLORS, styles } from './AccountStyles';
 import { AccountStats, fetchAccountStats } from '../../services/miningService';
@@ -27,7 +28,7 @@ const AccountScreen: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [currentUser, setCurrentUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [stats, setStats] = useState<AccountStats | null>(null);
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const lottieRef = useRef<LottieView>(null);
   const directionRef = useRef<'open' | 'close' | null>(null);
@@ -66,8 +67,8 @@ const AccountScreen: React.FC = () => {
 
       const accountStats = await fetchAccountStats();
       setStats(accountStats);
-    } catch (error) {
-      console.error('Failed to load account stats:', error);
+    } catch {
+      // Stats fetch failed — fall through with null stats; UI already renders safely.
     } finally {
       setLoading(false);
     }
@@ -179,6 +180,12 @@ const AccountScreen: React.FC = () => {
             </Pressable>
           </View>
         </View>
+
+        <LoadingScreen
+          visible={loading}
+          overlay
+          message="Loading your profile…"
+        />
       </SafeAreaView>
     </ScreenBackground>
   );

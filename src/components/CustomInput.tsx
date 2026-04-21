@@ -1,16 +1,19 @@
 /**
  * CustomInput Component
- * Reusable text input with validation error display
+ * Reusable text input with validation error display and optional
+ * password visibility toggle.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   TextInput,
   Text,
   TextInputProps,
   ViewStyle,
+  Pressable,
 } from 'react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../utils/constants';
 import { styles } from './CustomInputStyles';
 
@@ -28,10 +31,14 @@ const CustomInput: React.FC<CustomInputProps> = ({
   touched = false,
   icon,
   containerStyle,
+  secureTextEntry,
   ...textInputProps
 }) => {
   const hasError = touched && !!error;
   const isValid = touched && !error && textInputProps.value !== '';
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const isSecureField = !!secureTextEntry;
+  const shouldObscure = isSecureField && !passwordVisible;
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -47,11 +54,34 @@ const CustomInput: React.FC<CustomInputProps> = ({
         {icon && <View style={styles.iconContainer}>{icon}</View>}
 
         <TextInput
-          style={[styles.input, icon ? styles.inputWithIcon : null]}
+          style={[
+            styles.input,
+            icon ? styles.inputWithIcon : null,
+            isSecureField ? styles.inputWithTrailingAction : null,
+          ]}
           placeholderTextColor={COLORS.textMuted}
           selectionColor={COLORS.primary}
+          secureTextEntry={shouldObscure}
           {...textInputProps}
         />
+
+        {isSecureField && (
+          <Pressable
+            style={styles.trailingAction}
+            onPress={() => setPasswordVisible(v => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              passwordVisible ? 'Hide password' : 'Show password'
+            }
+            hitSlop={10}
+          >
+            <MaterialCommunityIcons
+              name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color={COLORS.textSecondary}
+            />
+          </Pressable>
+        )}
       </View>
 
       {hasError && (

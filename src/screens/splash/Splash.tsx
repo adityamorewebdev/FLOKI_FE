@@ -41,7 +41,6 @@ export default function Splash({ onComplete }: SplashProps) {
         style={styles.hidden}
         paused={false}
         repeat={false}
-        onError={e => console.log('[Splash audio] error', e)}
       />
     </View>
   );

@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import DecorativeFrame from '../../components/home/DecorativeFrame';
 import AdMobBanner from '../../components/common/AdMobBanner';
+import LoadingScreen from '../../components/common/LoadingScreen';
 
 import MiningHero from '../../components/home/MiningHero';
 import PromoCards from '../../components/home/PromoCards';
@@ -111,8 +112,8 @@ const HomeScreen: React.FC = () => {
         setRemaining(0);
         stopTick();
       }
-    } catch (err: any) {
-      console.warn('[Mining] status load failed:', err?.message);
+    } catch {
+      // Silent fail on initial status load; UI gracefully shows the idle state.
     } finally {
       setLoading(false);
     }
@@ -134,8 +135,8 @@ const HomeScreen: React.FC = () => {
           setRewardStatus(active.rewardStatus || 'mining');
           startTick(active);
         })
-        .catch((err: any) => {
-          console.warn('[Mining] status refresh failed:', err?.message);
+        .catch(() => {
+          // Periodic refresh failure is non-fatal — keep prior state.
         });
     }, 5000);
 
@@ -289,6 +290,12 @@ const HomeScreen: React.FC = () => {
           tagline="Start a new session to mine more!"
           ctaLabel="CLAIM"
           onClose={() => setMiningClaimed(null)}
+        />
+
+        <LoadingScreen
+          visible={loading || busy}
+          overlay
+          message={busy ? 'Please wait…' : 'Loading mining status…'}
         />
       </View>
     </SafeAreaView>

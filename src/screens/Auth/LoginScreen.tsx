@@ -42,6 +42,7 @@ import {
 } from '../../services/firebase';
 import { loginUser, googleAuthUser } from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { palette, premiumColors } from '../../theme';
 import styles from './LoginStyles';
 
 type LoginScreenProps = {
@@ -186,7 +187,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#020617" />
+      <StatusBar barStyle="light-content" backgroundColor={premiumColors.ink} />
 
       {/* Background layers */}
       <View pointerEvents="none" style={styles.bgLayer1} />
@@ -293,7 +294,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               ]}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#0A0F1C" />
+                <ActivityIndicator size="small" color={premiumColors.navy} />
               ) : (
                 <Text style={styles.loginButtonText}>Log In</Text>
               )}
@@ -318,12 +319,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
             >
               <View style={styles.googleButtonCore}>
                 {googleLoading ? (
-                  <ActivityIndicator size="small" color="#E6C86A" />
+                  <ActivityIndicator size="small" color={premiumColors.goldLight} />
                 ) : (
                   <MaterialCommunityIcons
                     name="google"
                     size={26}
-                    color="#FFFFFF"
+                    color={palette.white}
                   />
                 )}
               </View>

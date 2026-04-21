@@ -1,9 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, View, Text, Pressable, Alert } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AuthStackParamList } from '../types/authTypes';
 import { colors, palette } from '../theme';
 import { styles } from './bottomNavStyles';
+import { claimGiftReward } from '../services/giftService';
+import RewardClaimedModal from '../components/rewards-screen/RewardClaimedModal';
+
+import { useInterstitialAd } from '../hooks/useInterstitialAd';
 
 type RouteName = keyof AuthStackParamList;
 
@@ -18,15 +22,35 @@ const items: Array<{
   color: string;
   route?: RouteName;
 }> = [
-  { label: 'Home', icon: 'home', color: palette.cream, route: 'Home' },
-  { label: 'Wallet', icon: 'wallet', color: palette.walletIcon, route: 'Wallet' },
-  { label: 'Reward', icon: 'trophy', color: palette.gold, route: 'Rewards' },
-  { label: 'Account', icon: 'account', color: palette.tangerine, route: 'Account' },
-];
+    { label: 'Home', icon: 'home', color: palette.cream, route: 'Home' },
+    { label: 'Wallet', icon: 'wallet', color: palette.walletIcon, route: 'Wallet' },
+    { label: 'Reward', icon: 'trophy', color: palette.gold, route: 'Rewards' },
+    { label: 'Account', icon: 'account', color: palette.tangerine, route: 'Account' },
+  ];
 
 const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
   const boostScale = useRef(new Animated.Value(1)).current;
   const giftScale = useRef(new Animated.Value(1)).current;
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [giftClaimed, setGiftClaimed] = useState<{ amount: string } | null>(null);
+  const { showAd } = useInterstitialAd();
+
+
+  const handleGiftPress = async () => {
+    if (giftBusy) return;
+    try {
+      setGiftBusy(true);
+      const result = await claimGiftReward();
+      setGiftClaimed({ amount: (result.amount || 0).toFixed(10) });
+      
+      // Trigger Interstitial Ad
+      showAd();
+    } catch (err: any) {
+      Alert.alert('Gift', err?.message || 'Could not claim gift reward.');
+    } finally {
+      setGiftBusy(false);
+    }
+  };
 
   useEffect(() => {
     const loopAnim = (anim: Animated.Value) => {
@@ -44,28 +68,25 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
 
   const handlePress = (item: (typeof items)[number]) => {
     if (item.route) {
+      // Trigger Interstitial Ad specifically for Account navigation
+      if (item.route === 'Account') {
+        showAd();
+      }
       onNavigate(item.route);
     } else {
       Alert.alert('YET TO BE IMPLEMENTED');
     }
   };
 
+
   return (
     <View style={styles.bottomBarWrap} pointerEvents="box-none">
       {currentRoute === 'Home' && (
         <>
-          <Animated.View style={[styles.floatingActionPill, styles.boostPill, { transform: [{ scale: boostScale }] }]}>
-            <Pressable
-              onPress={() => Alert.alert('Boost action')}
-              android_ripple={{ color: colors.overlay.pressedRipple, borderless: true }}
-              style={styles.floatingActionPressable}
-            >
-              <Text style={styles.floatingActionIcon}>🚀</Text>
-            </Pressable>
-          </Animated.View>
           <Animated.View style={[styles.floatingActionPill, styles.giftPill, { transform: [{ scale: giftScale }] }]}>
             <Pressable
-              onPress={() => Alert.alert('Gift action')}
+              onPress={handleGiftPress}
+              disabled={giftBusy}
               android_ripple={{ color: colors.overlay.pressedRipple, borderless: true }}
               style={styles.floatingActionPressable}
             >
@@ -123,8 +144,16 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
           );
         })}
       </View>
+      <RewardClaimedModal
+        visible={giftClaimed !== null}
+        amount={giftClaimed?.amount ?? ''}
+        ribbonLabel="GIFT CLAIMED"
+        headerLabel="SURPRISE BONUS"
+        tagline="Tap the gift anytime to collect more!"
+        ctaLabel="COLLECT"
+        onClose={() => setGiftClaimed(null)}
+      />
     </View>
   );
 };
-
 export default BottomNav;

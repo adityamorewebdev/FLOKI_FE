@@ -241,21 +241,41 @@ export const styles = StyleSheet.create({
     color: palette.startInkAlt,
     marginTop: spacing.sm,
   },
-  timerText: {
+  timerWrap: {
     marginTop: spacing.base,
     marginBottom: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timerGlow: {
+    position: 'absolute',
+    width: 200,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: premiumColors.goldLight,
+    shadowColor: premiumColors.goldLight,
+    shadowOpacity: 0.9,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 12,
+  },
+  timerText: {
     fontSize: fontSize.xl2,
     fontWeight: fontWeight.extrabold,
     color: premiumColors.goldLight,
     textAlign: 'center',
     letterSpacing: letterSpacing.wide,
+    textShadowColor: premiumColors.goldLight,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   tapCopy: {
     marginBottom: spacing.xl2,
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.semibold,
+    fontSize: fontSize.xl5,
+    fontWeight: fontWeight.bold,
     color: premiumColors.text,
     textAlign: 'center',
+    letterSpacing: letterSpacing.snug,
   },
 
   // Floating Elements
@@ -533,25 +553,45 @@ export const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: premiumColors.goldLight,
   },
+  multiplierBubbleSelected: {
+    backgroundColor: premiumColors.goldMuted,
+    borderColor: premiumColors.goldLight,
+  },
   bubbleTop: {
     top: 4,
     alignSelf: 'center',
   },
+  bubbleUpperLeft: {
+    left: 52,
+    top: 42,
+  },
+  bubbleUpperRight: {
+    right: 52,
+    top: 42,
+  },
   bubbleLeft: {
-    left: 10,
-    top: 92,
+    left: 2,
+    top: 128,
   },
   bubbleRight: {
-    right: 10,
-    top: 100,
+    right: 2,
+    top: 128,
+  },
+  bubbleLowerLeft: {
+    left: 46,
+    bottom: 48,
+  },
+  bubbleLowerRight: {
+    right: 46,
+    bottom: 48,
   },
   bubbleBottomLeft: {
     left: 18,
-    bottom: 24,
+    bottom: 18,
   },
   bubbleBottomRight: {
-    right: 18,
-    bottom: 18,
+    alignSelf: 'center',
+    bottom: 4,
   },
   gemCore: {
     width: 140,
@@ -582,6 +622,74 @@ export const styles = StyleSheet.create({
     color: colors.text.inverse,
     letterSpacing: letterSpacing.snug,
   },
+  timerOptionGrid: {
+    gap: spacing.base,
+    marginTop: spacing.base,
+  },
+  timerOption: {
+    minHeight: 52,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: premiumColors.hairlineStrong,
+    backgroundColor: premiumColors.panelLift,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timerOptionSelected: {
+    backgroundColor: premiumColors.goldMuted,
+    borderColor: premiumColors.goldLight,
+  },
+  timerOptionText: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.goldLight,
+  },
+  speedPanel: {
+    minHeight: 180,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: premiumColors.hairlineStrong,
+    backgroundColor: premiumColors.panelLift,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.base,
+    marginTop: spacing.base,
+    marginBottom: spacing.xl2,
+  },
+  speedValue: {
+    fontSize: fontSize.xl7,
+    fontWeight: fontWeight.extrabold,
+    color: premiumColors.goldLight,
+  },
+  speedLabel: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.semibold,
+    color: premiumColors.text,
+  },
+  speedActivePill: {
+    minHeight: 40,
+    paddingHorizontal: spacing.xl3,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: premiumColors.hairlineStrong,
+    backgroundColor: premiumColors.glowSoft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.base,
+    marginTop: spacing.sm,
+  },
+  speedActiveDot: {
+    width: 12,
+    height: 12,
+    borderRadius: radii.pill,
+    backgroundColor: premiumColors.goldLight,
+  },
+  speedActivePillText: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.goldLight,
+  },
 
   // TopHeader inline → moved
   statusPillIcon: {
@@ -607,8 +715,8 @@ export const styles = StyleSheet.create({
   floatingCoinA: {
     width: 67,
     height: 42,
-    top: 58,
-    left: 72,
+    top: 34,
+    left: 102,
     position: 'absolute',
     transform: [{ rotate: '-28deg' }],
   },
@@ -639,7 +747,7 @@ export const styles = StyleSheet.create({
     width: 35,
     height: 38,
     bottom: 170,
-    left: 28,
+    left: 42,
     position: 'absolute',
   },
   premiumGoldButtonBase: {

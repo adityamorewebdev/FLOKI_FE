@@ -14,16 +14,20 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import ScreenBackground from '../../components/common/ScreenBackground';
 import TotalEarningsCard from '../../components/wallet/TotalEarningsCard';
 import WithdrawButton from '../../components/wallet/WithdrawButton';
-import DragonHoardBanner from '../../components/wallet/DragonHoardBanner';
+import AdMobBanner from '../../components/common/AdMobBanner';
+
 import StatusTabs, { TxStatus } from '../../components/wallet/StatusTabs';
 import TransactionHistory from '../../components/wallet/TransactionHistory';
 import { styles, WALLET_TOKENS } from '../../components/wallet/styles';
 import { WalletStyles } from './WalletStyles';
 import { palette } from '../../theme';
+import { useInterstitialAd } from '../../hooks/useInterstitialAd';
+
 import {
   fetchWalletBalance,
   fetchPendingWithdrawals,
-  fetchTransactionHistory,
+  fetchPaidWithdrawals,
+  fetchTransactionPage,
   withdrawMining,
   type WithdrawalRecord,
   type TransactionRecord,
@@ -34,8 +38,9 @@ import {
 /* ------------------------------------------------------------------ */
 
 const formatBalance = (balance: number): string => {
-  if (!Number.isFinite(balance) || balance <= 0) return '0.0000000000';
-  return balance.toFixed(10);
+  const abs = Math.abs(balance);
+  if (!Number.isFinite(abs) || abs === 0) return '0.0000000';
+  return abs.toFixed(8);
 };
 
 const formatDate = (iso: string | null): string => {
@@ -54,7 +59,10 @@ const formatDate = (iso: string | null): string => {
 /*  Pending withdrawal item                                            */
 /* ------------------------------------------------------------------ */
 
-const PendingItem: React.FC<{ item: WithdrawalRecord }> = ({ item }) => (
+const WithdrawalItem: React.FC<{ item: WithdrawalRecord; badgeLabel: string }> = ({
+  item,
+  badgeLabel,
+}) => (
   <View style={styles.pendingItem}>
     <View style={styles.pendingItemIconWrap}>
       <MaterialCommunityIcons
@@ -69,7 +77,7 @@ const PendingItem: React.FC<{ item: WithdrawalRecord }> = ({ item }) => (
       <Text style={styles.pendingItemDate}>{formatDate(item.withdrawalDate || item.createdAt)}</Text>
     </View>
     <View style={styles.pendingBadge}>
-      <Text style={styles.pendingBadgeText}>Pending</Text>
+      <Text style={styles.pendingBadgeText}>{badgeLabel}</Text>
     </View>
   </View>
 );
@@ -97,7 +105,7 @@ const TransactionItem: React.FC<{ item: TransactionRecord }> = ({ item }) => {
       </View>
       <View style={styles.pendingItemContent}>
         <Text style={[styles.pendingItemAmount, isWithdrawal && { color: palette.errorRed }]}>
-          {isWithdrawal ? '' : '+'}{formatBalance(item.reward)}
+          {isWithdrawal ? '-' : '+'}{formatBalance(item.reward)}
         </Text>
         <Text style={styles.pendingItemTicker}>FLOKI</Text>
         <Text style={styles.pendingItemDate}>{formatDate(item.createdDate)}</Text>
@@ -188,10 +196,14 @@ const WalletScreen: React.FC = () => {
   const [tab, setTab] = useState<TxStatus>('paid');
   const [totalBalance, setTotalBalance] = useState<number>(0);
   const [pendingWithdrawals, setPendingWithdrawals] = useState<WithdrawalRecord[]>([]);
-  const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
+  const [paidWithdrawals, setPaidWithdrawals] = useState<WithdrawalRecord[]>([]);
+  const [recentTransactions, setRecentTransactions] = useState<TransactionRecord[]>([]);
+  const [recentLoading, setRecentLoading] = useState(false);
+  const [recentError, setRecentError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [showRecentModal, setShowRecentModal] = useState(false);
 
   /* ---- data loaders ---- */
 
@@ -213,24 +225,42 @@ const WalletScreen: React.FC = () => {
     }
   }, []);
 
-  const loadTransactions = useCallback(async () => {
+  const loadPaidWithdrawals = useCallback(async () => {
     try {
-      const list = await fetchTransactionHistory();
-      setTransactions(list);
+      const list = await fetchPaidWithdrawals();
+      setPaidWithdrawals(list);
     } catch (err: any) {
-      console.warn('[Wallet] transaction history load failed:', err?.message);
+      console.warn('[Wallet] paid withdrawals load failed:', err?.message);
     }
   }, []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    await Promise.all([loadBalance(), loadPendingWithdrawals(), loadTransactions()]);
+    await Promise.all([loadBalance(), loadPendingWithdrawals(), loadPaidWithdrawals()]);
     setLoading(false);
-  }, [loadBalance, loadPendingWithdrawals, loadTransactions]);
+  }, [loadBalance, loadPendingWithdrawals, loadPaidWithdrawals]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  /* ---- recent transactions modal ---- */
+
+  const openRecentModal = useCallback(async () => {
+    setShowRecentModal(true);
+    setRecentLoading(true);
+    setRecentError(null);
+    try {
+      const page = await fetchTransactionPage(1, 5);
+      setRecentTransactions(page.transactions);
+    } catch (err: any) {
+      setRecentError(err?.message || 'Could not load recent transactions.');
+    } finally {
+      setRecentLoading(false);
+    }
+  }, []);
+
+  const { showAd } = useInterstitialAd();
 
   /* ---- withdraw action ---- */
 
@@ -239,8 +269,12 @@ const WalletScreen: React.FC = () => {
       setWithdrawBusy(true);
       await withdrawMining();
       setShowModal(false);
+      
+      // Trigger Interstitial Ad
+      showAd();
+
       // Refresh wallet data
-      await Promise.all([loadBalance(), loadPendingWithdrawals(), loadTransactions()]);
+      await Promise.all([loadBalance(), loadPendingWithdrawals(), loadPaidWithdrawals()]);
       // Switch to pending tab so user sees their pending withdrawal
       setTab('pending');
     } catch (err: any) {
@@ -249,7 +283,8 @@ const WalletScreen: React.FC = () => {
     } finally {
       setWithdrawBusy(false);
     }
-  }, [loadBalance, loadPendingWithdrawals]);
+  }, [loadBalance, loadPendingWithdrawals, loadPaidWithdrawals, showAd]);
+
 
   /* ---- derived ---- */
   const hasClaimedBalance = totalBalance > 0;
@@ -270,6 +305,7 @@ const WalletScreen: React.FC = () => {
             <TotalEarningsCard
               amount={loading ? '—' : displayBalance}
               onPress={() => { }}
+              onInfoPress={openRecentModal}
             />
           </View>
 
@@ -281,10 +317,11 @@ const WalletScreen: React.FC = () => {
             />
           </View>
 
-          {/* Dragon hoard promo banner */}
+          {/* AdMob Banner */}
           <View style={WalletStyles.section}>
-            <DragonHoardBanner />
+            <AdMobBanner />
           </View>
+
 
           {/* Paid / Pending tabs */}
           <View style={WalletStyles.sectionTight}>
@@ -295,13 +332,17 @@ const WalletScreen: React.FC = () => {
           <View style={WalletStyles.section}>
             {tab === 'paid' ? (
               <TransactionHistory
-                title="Transaction History"
-                overline="Withdrawal Records"
-                emptyMessage="No completed transactions yet."
-                isEmpty={transactions.length === 0}
+                title="Paid Withdrawals"
+                overline="Completed Records"
+                emptyMessage="No completed withdrawals yet."
+                isEmpty={paidWithdrawals.length === 0}
               >
-                {transactions.map(item => (
-                  <TransactionItem key={item._id} item={item} />
+                {paidWithdrawals.map(item => (
+                  <WithdrawalItem
+                    key={String(item.withdrawalId)}
+                    item={item}
+                    badgeLabel="Paid"
+                  />
                 ))}
               </TransactionHistory>
             ) : (
@@ -312,7 +353,11 @@ const WalletScreen: React.FC = () => {
                 isEmpty={pendingWithdrawals.length === 0}
               >
                 {pendingWithdrawals.map(item => (
-                  <PendingItem key={String(item.withdrawalId)} item={item} />
+                  <WithdrawalItem
+                    key={String(item.withdrawalId)}
+                    item={item}
+                    badgeLabel="Pending"
+                  />
                 ))}
               </TransactionHistory>
             )}
@@ -328,6 +373,61 @@ const WalletScreen: React.FC = () => {
         onConfirm={handleWithdrawConfirm}
         onCancel={() => setShowModal(false)}
       />
+
+      {/* Recent transactions modal (opened via 'i' icon on balance card) */}
+      <Modal
+        visible={showRecentModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowRecentModal(false)}
+        statusBarTranslucent
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.recentModalSheet}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.recentModalTitle}>Recent Transactions</Text>
+            <Text style={styles.recentModalSubtitle}>
+              Last 5 entries across your total earnings.
+            </Text>
+
+            {recentLoading ? (
+              <ActivityIndicator
+                color={WALLET_TOKENS.gold}
+                style={{ marginVertical: 24 }}
+              />
+            ) : recentError ? (
+              <Text style={styles.emptyText}>{recentError}</Text>
+            ) : recentTransactions.length === 0 ? (
+              <View style={styles.emptyState}>
+                <View style={styles.emptyIconHalo}>
+                  <MaterialCommunityIcons
+                    name="file-document-outline"
+                    size={48}
+                    color={WALLET_TOKENS.gold}
+                    style={{ opacity: 0.45 }}
+                  />
+                </View>
+                <Text style={styles.emptyText}>No transactions yet.</Text>
+              </View>
+            ) : (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {recentTransactions.map(item => (
+                  <TransactionItem key={item._id} item={item} />
+                ))}
+              </ScrollView>
+            )}
+
+            <Pressable
+              style={styles.recentCloseBtn}
+              onPress={() => setShowRecentModal(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Close recent transactions"
+            >
+              <Text style={styles.recentCloseBtnText}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </ScreenBackground>
   );
 };

@@ -51,7 +51,6 @@ const MiningHero: React.FC<Props> = ({
 }) => {
   const startScale = useRef(new Animated.Value(1)).current;
   const timerScale = useRef(new Animated.Value(1)).current;
-  const timerAnim = useRef<Animated.CompositeAnimation | null>(null);
 
   // Idle coin pulse
   useEffect(() => {
@@ -73,13 +72,18 @@ const MiningHero: React.FC<Props> = ({
     return () => anim.stop();
   }, [startScale]);
 
-  // Timer pulse while mining
+  // Timer animation: Tick on change, pulse when claimable
   useEffect(() => {
-    if (session && !isClaimable) {
-      timerAnim.current = Animated.loop(
+    if (!session) {
+      timerScale.setValue(1);
+      return;
+    }
+
+    if (isClaimable) {
+      const loop = Animated.loop(
         Animated.sequence([
           Animated.timing(timerScale, {
-            toValue: 1.08,
+            toValue: 1.12,
             duration: 800,
             useNativeDriver: true,
           }),
@@ -90,15 +94,25 @@ const MiningHero: React.FC<Props> = ({
           }),
         ]),
       );
-      timerAnim.current.start();
-    } else {
-      timerAnim.current?.stop();
-      timerAnim.current = null;
+      loop.start();
+      return () => loop.stop();
     }
-    return () => {
-      timerAnim.current?.stop();
-    };
-  }, [session, isClaimable, timerScale]);
+
+    // Animation when time ticks (every second)
+    Animated.sequence([
+      Animated.timing(timerScale, {
+        toValue: 1.08,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.spring(timerScale, {
+        toValue: 1.0,
+        friction: 6,
+        tension: 80,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [session, isClaimable, remaining, timerScale]);
 
   const onPress = !session ? onStart : isClaimable ? onClaim : undefined;
 
@@ -128,11 +142,11 @@ const MiningHero: React.FC<Props> = ({
         </Pressable>
 
         {session && (
-          <>
+          <View style={styles.timerWrap}>
             <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
               {isClaimable ? 'READY TO CLAIM' : formatTime(remaining)}
             </Animated.Text>
-          </>
+          </View>
         )}
         {(loading || busy) && (
           <ActivityIndicator size="small" style={{ marginTop: 8 }} />

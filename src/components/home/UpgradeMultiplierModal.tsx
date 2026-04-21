@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View, Image, Animated } from 'react-native';
 import { styles } from './HomeStyles';
 import Shimmer from '../common/Shimmer';
@@ -6,20 +6,30 @@ import Shimmer from '../common/Shimmer';
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onUpgrade?: () => void;
+  onUpgrade?: (multiplier: number) => void;
+  actionLabel?: string;
 };
 
 const MULTIPLIERS = [
-  { label: 'x2', style: styles.bubbleTop },
-  { label: 'x15', style: styles.bubbleLeft },
-  { label: 'x4', style: styles.bubbleRight },
-  { label: 'x10', style: styles.bubbleBottomLeft },
-  { label: 'x25', style: styles.bubbleBottomRight },
+  { label: 'x1', value: 1, style: styles.bubbleTop },
+  { label: 'x2', value: 2, style: styles.bubbleUpperLeft },
+  { label: 'x4', value: 4, style: styles.bubbleUpperRight },
+  { label: 'x8', value: 8, style: styles.bubbleLeft },
+  { label: 'x10', value: 10, style: styles.bubbleRight },
+  { label: 'x15', value: 15, style: styles.bubbleLowerLeft },
+  { label: 'x20', value: 20, style: styles.bubbleLowerRight },
+  { label: 'x25', value: 25, style: styles.bubbleBottomRight },
 ];
 
-const UpgradeMultiplierModal: React.FC<Props> = ({ visible, onClose, onUpgrade }) => {
+const UpgradeMultiplierModal: React.FC<Props> = ({
+  visible,
+  onClose,
+  onUpgrade,
+  actionLabel = 'UPGRADE',
+}) => {
   const orbitalScaleRef = useRef(new Animated.Value(1)).current;
   const orbitalOpacityRef = useRef(new Animated.Value(1)).current;
+  const [selectedMultiplier, setSelectedMultiplier] = useState(1);
 
   useEffect(() => {
     if (visible) {
@@ -107,10 +117,18 @@ const UpgradeMultiplierModal: React.FC<Props> = ({ visible, onClose, onUpgrade }
               ]}
             />
 
-            {MULTIPLIERS.map(({ label, style }) => (
-              <View key={label} style={[styles.multiplierBubble, style]}>
+            {MULTIPLIERS.map(({ label, value, style }) => (
+              <Pressable
+                key={label}
+                onPress={() => setSelectedMultiplier(value)}
+                style={[
+                  styles.multiplierBubble,
+                  style,
+                  selectedMultiplier === value && styles.multiplierBubbleSelected,
+                ]}
+              >
                 <Text style={styles.multiplierBubbleText}>{label}</Text>
-              </View>
+              </Pressable>
             ))}
 
             <View style={styles.gemCore}>
@@ -122,9 +140,9 @@ const UpgradeMultiplierModal: React.FC<Props> = ({ visible, onClose, onUpgrade }
             </View>
           </View>
 
-          <Pressable onPress={onUpgrade ?? onClose}>
+          <Pressable onPress={() => (onUpgrade ? onUpgrade(selectedMultiplier) : onClose())}>
             <Shimmer style={styles.upgradeBtn} duration={1800}>
-              <Text style={styles.upgradeBtnText}>UPGRADE</Text>
+              <Text style={styles.upgradeBtnText}>{actionLabel}</Text>
             </Shimmer>
           </Pressable>
         </Pressable>

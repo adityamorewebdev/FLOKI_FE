@@ -9,6 +9,7 @@ type Props = {
   ticker?: string;
   footerLabel?: string;
   onPress?: () => void;
+  onInfoPress?: () => void;
 };
 
 const TotalEarningsCard: React.FC<Props> = ({
@@ -16,6 +17,7 @@ const TotalEarningsCard: React.FC<Props> = ({
   ticker = 'FLOKI',
   footerLabel = 'Validated in Valhalla',
   onPress,
+  onInfoPress,
 }) => {
   return (
     <Pressable
@@ -24,6 +26,20 @@ const TotalEarningsCard: React.FC<Props> = ({
       accessibilityLabel={`${amount} ${ticker}`}>
       {({pressed}) => (
         <View style={[styles.earningsCard, pressed && styles.earningsCardPressed]}>
+          {onInfoPress && (
+            <Pressable
+              style={styles.infoBtn}
+              onPress={onInfoPress}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="View recent transactions">
+              <MaterialCommunityIcons
+                name="information-outline"
+                size={20}
+                color={WALLET_TOKENS.gold}
+              />
+            </Pressable>
+          )}
           <View style={styles.earningsBody}>
             <Text style={styles.earningsOverline}>{"TOTAL EARNING'S"}</Text>
             <Shimmer style={styles.earningsAmountWrap}>

@@ -53,6 +53,7 @@ export const API_ENDPOINTS = {
   REGISTER: `${API_BASE_URL}/api/auth/register`,
   LOGIN: `${API_BASE_URL}/api/auth/login`,
   GOOGLE: `${API_BASE_URL}/api/auth/google`,
+  ME: `${API_BASE_URL}/api/auth/me`,
   MINING_STATUS: `${API_BASE_URL}/api/mining/status`,
   MINING_START: `${API_BASE_URL}/api/mining/start`,
   MINING_MULTIPLIER: `${API_BASE_URL}/api/mining/multiplier`,
@@ -67,6 +68,7 @@ export const API_ENDPOINTS = {
   DAILY_REWARDS_STATUS: `${API_BASE_URL}/api/daily-rewards/status`,
   DAILY_REWARDS_CLAIM: `${API_BASE_URL}/api/daily-rewards/claim`,
   GIFT_CLAIM: `${API_BASE_URL}/api/gift/claim`,
+  REPORTS: `${API_BASE_URL}/api/reports`,
   REFERRAL_SUMMARY: `${API_BASE_URL}/api/referrals/summary`,
   DEACTIVATE: `${API_BASE_URL}/api/auth`,
 } as const;

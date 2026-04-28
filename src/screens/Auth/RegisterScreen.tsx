@@ -31,7 +31,12 @@ import {
   firebaseGoogleSignIn,
   getFreshFirebaseIdToken,
 } from '../../services/firebase';
-import { registerUser, googleAuthUser } from '../../services/authService';
+import {
+  googleAuthUser,
+  registerUser,
+  rollbackFirebaseSession,
+  setAuthTransitionPending,
+} from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
@@ -160,6 +165,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     setSuccessMessage('');
 
     try {
+      setAuthTransitionPending(true);
       // Step 1: Create user in Firebase
       const firebaseUser = await firebaseSignUp(email, password);
 
@@ -182,8 +188,10 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         });
       }
     } catch (error: any) {
+      await rollbackFirebaseSession();
       setApiError(error.message || 'Registration failed. Please try again.');
     } finally {
+      setAuthTransitionPending(false);
       setLoading(false);
     }
   };
@@ -200,6 +208,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     setSuccessMessage('');
 
     try {
+      setAuthTransitionPending(true);
       // Step 1 & 2: Google Sign-In + Firebase Auth
       const firebaseUser = await firebaseGoogleSignIn();
 
@@ -222,8 +231,10 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         });
       }
     } catch (error: any) {
+      await rollbackFirebaseSession();
       setApiError(error.message || 'Google Sign-In failed. Please try again.');
     } finally {
+      setAuthTransitionPending(false);
       setGoogleLoading(false);
     }
   };

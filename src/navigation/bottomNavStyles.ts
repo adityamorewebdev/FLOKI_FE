@@ -15,30 +15,23 @@ export const styles = StyleSheet.create({
   },
 
   bottomBar: {
-    width: '100%',
-    height: 84,
+    width: '88%',
+    height: 68,
     backgroundColor: colors.background.nav,
     borderTopLeftRadius: radii.xl2,
     borderTopRightRadius: radii.xl2,
+    borderBottomLeftRadius: radii.xl2,
+    borderBottomRightRadius: radii.xl2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: spacing.sm,
     borderTopWidth: 2,
+    borderBottomWidth: 2,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderColor: colors.border.gold,
     overflow: 'visible',
-  },
-
-  bottomBarBorderTop: {
-    height: spacing.md,
-    width: '100%',
-    backgroundColor: 'transparent',
-    borderTopWidth: 1,
-    borderColor: colors.border.gold,
-    opacity: 0.6,
-    marginBottom: -spacing.md,
   },
 
   bottomBarOrnamentLeft: {
@@ -77,7 +70,7 @@ export const styles = StyleSheet.create({
   activeNavItem: {},
 
   navIcon: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
   },
 
   navLabel: {
@@ -88,21 +81,21 @@ export const styles = StyleSheet.create({
   },
 
   activeHaloOuter: {
-    width: 56,
-    height: 56,
+    width: 38,
+    height: 38,
     borderRadius: radii.xl3,
     backgroundColor: colors.overlay.goldSoft,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 3,
+    marginBottom: 2,
     borderWidth: 1.5,
     borderColor: colors.border.goldAccent,
     ...shadows.goldSoft,
   },
 
   activeHaloInner: {
-    width: 46,
-    height: 46,
+    width: 32,
+    height: 32,
     borderRadius: radii.xl2 + 1,
     backgroundColor: colors.background.nav,
     borderWidth: 1,
@@ -123,7 +116,7 @@ export const styles = StyleSheet.create({
   },
   floatingActionPill: {
     position: 'absolute',
-    bottom: 88,
+    bottom: 72,
     width: 70,
     height: 70,
     borderRadius: 35,

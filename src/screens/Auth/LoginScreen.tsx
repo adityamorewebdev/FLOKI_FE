@@ -40,7 +40,12 @@ import {
   firebaseGoogleSignIn,
   getFreshFirebaseIdToken,
 } from '../../services/firebase';
-import { loginUser, googleAuthUser } from '../../services/authService';
+import {
+  googleAuthUser,
+  loginUser,
+  rollbackFirebaseSession,
+  setAuthTransitionPending,
+} from '../../services/authService';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
@@ -121,6 +126,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     setApiError('');
 
     try {
+      setAuthTransitionPending(true);
       // Step 1: Sign in with Firebase
       const firebaseUser = await firebaseSignIn(email, password);
 
@@ -134,8 +140,10 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         showSuccessToast(`Welcome back, ${response.user?.name}! 🎉`);
       }
     } catch (error: any) {
+      await rollbackFirebaseSession();
       setApiError(error.message || 'Login failed. Please try again.');
     } finally {
+      setAuthTransitionPending(false);
       setLoading(false);
     }
   };
@@ -151,6 +159,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     setApiError('');
 
     try {
+      setAuthTransitionPending(true);
       // Step 1 & 2: Google Sign-In + Firebase Auth
       const firebaseUser = await firebaseGoogleSignIn();
 
@@ -168,8 +177,10 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         showSuccessToast(`Welcome, ${response.user?.name}! 🎉`);
       }
     } catch (error: any) {
+      await rollbackFirebaseSession();
       setApiError(error.message || 'Google Sign-In failed. Please try again.');
     } finally {
+      setAuthTransitionPending(false);
       setGoogleLoading(false);
     }
   };

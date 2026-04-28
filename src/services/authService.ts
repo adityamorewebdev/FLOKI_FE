@@ -6,7 +6,81 @@
 
 import auth from '@react-native-firebase/auth';
 import { API_ENDPOINTS } from '../utils/constants';
-import { AuthResponse } from '../types/authTypes';
+import { AuthResponse, UserData } from '../types/authTypes';
+import { firebaseSignOut } from './firebase';
+
+type SessionUserListener = (user: UserData | null) => void;
+type AuthTransitionListener = (pending: boolean) => void;
+
+let currentSessionUser: UserData | null = null;
+const sessionUserListeners = new Set<SessionUserListener>();
+let authTransitionPending = false;
+const authTransitionListeners = new Set<AuthTransitionListener>();
+
+const normalizeSessionUser = (user?: UserData | null): UserData | null => {
+  if (!user) return null;
+
+  return {
+    ...user,
+    isBanned: Boolean(user.isBanned),
+    bannedReason: user.bannedReason || '',
+  };
+};
+
+const publishSessionUser = (user?: UserData | null) => {
+  currentSessionUser = normalizeSessionUser(user);
+  sessionUserListeners.forEach(listener => listener(currentSessionUser));
+};
+
+export const getCurrentSessionUser = (): UserData | null => currentSessionUser;
+
+export const subscribeToSessionUser = (
+  listener: SessionUserListener,
+): (() => void) => {
+  sessionUserListeners.add(listener);
+  listener(currentSessionUser);
+
+  return () => {
+    sessionUserListeners.delete(listener);
+  };
+};
+
+export const clearSessionUser = () => {
+  publishSessionUser(null);
+};
+
+const publishAuthTransition = (pending: boolean) => {
+  authTransitionPending = pending;
+  authTransitionListeners.forEach(listener => listener(authTransitionPending));
+};
+
+export const getAuthTransitionPending = (): boolean => authTransitionPending;
+
+export const subscribeToAuthTransition = (
+  listener: AuthTransitionListener,
+): (() => void) => {
+  authTransitionListeners.add(listener);
+  listener(authTransitionPending);
+
+  return () => {
+    authTransitionListeners.delete(listener);
+  };
+};
+
+export const setAuthTransitionPending = (pending: boolean) => {
+  publishAuthTransition(pending);
+};
+
+export const rollbackFirebaseSession = async () => {
+  clearSessionUser();
+  try {
+    await firebaseSignOut();
+  } catch (error) {
+    console.warn('[AUTH] Failed to rollback Firebase session cleanly:', error);
+  } finally {
+    publishAuthTransition(false);
+  }
+};
 
 /**
  * Helper to make API requests
@@ -27,7 +101,6 @@ const apiRequest = async (
     if (rawIdToken) {
       headers.Authorization = `Bearer ${rawIdToken}`;
     } else {
-      // Try to get token from Firebase if not provided in body (for protected routes)
       const currentUser = auth().currentUser;
       if (currentUser) {
         const token = await currentUser.getIdToken();
@@ -46,7 +119,16 @@ const apiRequest = async (
     const data: AuthResponse = await response.json();
 
     if (!response.ok && !data.success) {
-      throw new Error(data.message || 'API request failed');
+      const error: Error & { errorCode?: string; status?: number } = new Error(
+        data.message || 'API request failed',
+      );
+      error.errorCode = data.errorCode;
+      error.status = response.status;
+      throw error;
+    }
+
+    if (response.ok && data.user) {
+      publishSessionUser(data.user);
     }
 
     return data;
@@ -60,9 +142,6 @@ const apiRequest = async (
   }
 };
 
-/**
- * Register a new user in MongoDB after Firebase signup
- */
 export const registerUser = async (
   name: string,
   email: string,
@@ -78,9 +157,6 @@ export const registerUser = async (
   });
 };
 
-/**
- * Login user — verify in MongoDB after Firebase login
- */
 export const loginUser = async (
   email: string,
   idToken: string,
@@ -91,9 +167,6 @@ export const loginUser = async (
   });
 };
 
-/**
- * Google Sign-In — find or create user in MongoDB
- */
 export const googleAuthUser = async (
   name: string,
   email: string,
@@ -109,9 +182,40 @@ export const googleAuthUser = async (
   });
 };
 
-/**
- * Deactivate user account
- */
 export const deactivateAccount = async (): Promise<AuthResponse> => {
   return apiRequest(API_ENDPOINTS.DEACTIVATE, {}, 'DELETE');
+};
+
+export type VerifySessionResult =
+  | { kind: 'valid'; user: UserData | null }
+  | { kind: 'invalid'; status: number }
+  | { kind: 'network-error' };
+
+export const verifyCurrentUser = async (): Promise<VerifySessionResult> => {
+  const currentUser = auth().currentUser;
+  if (!currentUser) return { kind: 'invalid', status: 401 };
+
+  try {
+    const token = await currentUser.getIdToken();
+    const response = await fetch(API_ENDPOINTS.ME, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const data: AuthResponse = await response.json();
+      publishSessionUser(data.user);
+      return { kind: 'valid', user: normalizeSessionUser(data.user) };
+    }
+
+    if (response.status === 401 || response.status === 403 || response.status === 404) {
+      return { kind: 'invalid', status: response.status };
+    }
+
+    return { kind: 'network-error' };
+  } catch {
+    return { kind: 'network-error' };
+  }
 };

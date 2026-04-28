@@ -42,7 +42,13 @@ const MenuInfoContent: React.FC<Props> = ({ section, onClose }) => {
   };
 
   return (
-    <View style={[styles.card, section === 'connectUs' && styles.compactCard]}>
+    <View
+      style={[
+        styles.card,
+        section === 'connectUs' && styles.compactCard,
+        section === 'report' && styles.tallCard,
+      ]}
+    >
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

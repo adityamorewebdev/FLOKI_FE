@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   SafeAreaView,
   View,
@@ -9,7 +10,6 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ScreenBackground from '../../components/common/ScreenBackground';
-import CenterHero from '../../components/rewards-screen/CenterHero';
 import TopBanner from '../../components/rewards-screen/TopBanner';
 import RewardClaimedModal from '../../components/rewards-screen/RewardClaimedModal';
 import LoadingScreen from '../../components/common/LoadingScreen';
@@ -123,6 +123,19 @@ const RewardsScreen = () => {
     loadStatus();
   }, [loadStatus]);
 
+  useFocusEffect(
+    useCallback(() => {
+      const interval = setInterval(() => {
+        fetchDailyRewardStatus()
+          .then((data) => setRewardData(data as any))
+          .catch(() => {
+            // Silent — keep last-known reward data.
+          });
+      }, 2000);
+      return () => clearInterval(interval);
+    }, []),
+  );
+
   const getDayAmount = (dayIndex: number) => {
     if (!rewardData) return '0.0000000000';
     const multiplier = rewardData.multipliers[dayIndex] || 0;
@@ -152,23 +165,35 @@ const RewardsScreen = () => {
           contentContainerStyle={styles.scrollContent}
         >
           <TopBanner />
-          <CenterHero />
 
-          {rewardData ? (
-            <View style={styles.grid}>
-              {rewardData.status.map((item, index) => (
-                <DailyRewardCard
-                  key={item.day}
-                  day={item.day}
-                  status={item.status}
-                  amount={getDayAmount(index)}
-                  onClaim={handleClaim}
-                  loading={claimingDay === item.day}
-                  centered={item.day === 7}
-                />
-              ))}
+          <View style={styles.belowBannerWrap}>
+            <View style={styles.sectionTitleGroup}>
+              <View style={styles.sectionHeaderWrap}>
+                <View style={styles.sectionHeaderLine} />
+                <Text style={styles.sectionHeaderText}>DAILY REWARDS</Text>
+                <View style={styles.sectionHeaderLine} />
+              </View>
+              <Text style={styles.sectionSubText}>
+                Return each day to claim your tribute
+              </Text>
             </View>
-          ) : null}
+
+            {rewardData ? (
+              <View style={styles.grid}>
+                {rewardData.status.map((item, index) => (
+                  <DailyRewardCard
+                    key={item.day}
+                    day={item.day}
+                    status={item.status}
+                    amount={getDayAmount(index)}
+                    onClaim={handleClaim}
+                    loading={claimingDay === item.day}
+                    centered={item.day === 7}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
         </ScrollView>
       </SafeAreaView>
       <RewardClaimedModal

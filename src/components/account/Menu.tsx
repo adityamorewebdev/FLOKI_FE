@@ -94,7 +94,7 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
     onSelect?.(key);
   };
 
-  const Modals = () => (
+  const modalNodes = (
     <>
       <ConfirmModal
         visible={logoutConfirmVisible}
@@ -116,25 +116,25 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
   );
 
   if (!visible) {
-    return <Modals />;
+    return modalNodes;
   }
 
   return (
     <View style={styles.panel}>
+      <View style={styles.header}>
+        <Text style={styles.title}>MENU</Text>
+        <View style={styles.ornament}>
+          <View style={styles.ornLine} />
+          <Text style={styles.ornMiddle}>❦</Text>
+          <View style={styles.ornLine} />
+        </View>
+      </View>
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <Text style={styles.title}>MENU</Text>
-          <View style={styles.ornament}>
-            <View style={styles.ornLine} />
-            <Text style={styles.ornMiddle}>❦</Text>
-            <View style={styles.ornLine} />
-          </View>
-        </View>
-
         <View style={styles.list}>
           {MENU_ITEMS.map(item => (
             <Pressable
@@ -159,7 +159,7 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
         </View>
       </ScrollView>
 
-      <Modals />
+      {modalNodes}
     </View>
   );
 };

@@ -11,6 +11,8 @@ import { useInterstitialAd } from '../hooks/useInterstitialAd';
 
 type RouteName = keyof AuthStackParamList;
 
+const BOTTOM_BAR_LIFT = 0;
+
 type Props = {
   currentRoute?: string;
   onNavigate: (route: RouteName) => void;
@@ -33,7 +35,7 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
   const giftScale = useRef(new Animated.Value(1)).current;
   const [giftBusy, setGiftBusy] = useState(false);
   const [giftClaimed, setGiftClaimed] = useState<{ amount: string } | null>(null);
-  const { showAd } = useInterstitialAd();
+  const { showAd, loaded } = useInterstitialAd();
 
 
   const handleGiftPress = async () => {
@@ -70,7 +72,9 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
     if (item.route) {
       // Trigger Interstitial Ad specifically for Account navigation
       if (item.route === 'Account') {
-        showAd();
+        if (loaded) {
+          showAd();
+        }
       }
       onNavigate(item.route);
     } else {
@@ -80,10 +84,22 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
 
 
   return (
-    <View style={styles.bottomBarWrap} pointerEvents="box-none">
+    <View
+      style={[styles.bottomBarWrap, { paddingBottom: BOTTOM_BAR_LIFT }]}
+      pointerEvents="box-none"
+    >
       {currentRoute === 'Home' && (
         <>
-          <Animated.View style={[styles.floatingActionPill, styles.giftPill, { transform: [{ scale: giftScale }] }]}>
+          <Animated.View
+            style={[
+              styles.floatingActionPill,
+              styles.giftPill,
+              {
+                bottom: 72 + BOTTOM_BAR_LIFT,
+                transform: [{ scale: giftScale }],
+              },
+            ]}
+          >
             <Pressable
               onPress={handleGiftPress}
               disabled={giftBusy}
@@ -95,7 +111,6 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
           </Animated.View>
         </>
       )}
-      <View style={styles.bottomBarBorderTop} />
       <View style={styles.bottomBar}>
         <View style={styles.bottomBarOrnamentLeft} />
         <View style={styles.bottomBarOrnamentRight} />
@@ -121,7 +136,7 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
                     <View style={styles.activeHaloInner}>
                       <MaterialCommunityIcons
                         name={item.icon}
-                        size={26}
+                        size={22}
                         color={item.color}
                         style={styles.activeIcon}
                       />

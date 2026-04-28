@@ -31,14 +31,22 @@ export interface UserData {
   name: string;
   email: string;
   firebaseUID: string;
-  provider: 'email' | 'google';
-  createdAt: string;
-  updatedAt: string;
+  uid?: string;
+  accountType?: 'email' | 'google';
+  provider?: 'email' | 'google';
+  status?: 'active' | 'deactivated' | 'banned';
+  isBanned: boolean;
+  bannedReason: string;
+  createdAt?: string;
+  updatedAt?: string;
+  createdDate?: string;
+  lastUpdated?: string;
 }
 
 // Backend API response
 export interface AuthResponse {
   success: boolean;
+  errorCode?: string;
   message: string;
   user?: UserData;
   errors?: string[];
@@ -58,6 +66,7 @@ export type AuthStackParamList = {
   Wallet: undefined;
   Rewards: undefined;
   Account: undefined;
+  Banned: undefined;
   Menu: {
     section: string;
   };

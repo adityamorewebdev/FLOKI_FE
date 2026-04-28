@@ -30,8 +30,8 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 64,
-    paddingBottom: 12,
+    paddingTop: 28,
+    paddingBottom: 0,
     overflow: 'hidden',
     backgroundColor: MENU_COLORS.panelSolid,
   },
@@ -54,11 +54,12 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 18,
+    paddingBottom: 96,
   },
   header: {
     paddingHorizontal: 36,
-    paddingBottom: 4,
+    paddingTop: 8,
+    paddingBottom: 10,
     alignItems: 'center',
   },
   title: {
@@ -92,6 +93,7 @@ export const styles = StyleSheet.create({
   },
   list: {
     marginTop: 2,
+    paddingTop: 4,
   },
   row: {
     flexDirection: 'row',

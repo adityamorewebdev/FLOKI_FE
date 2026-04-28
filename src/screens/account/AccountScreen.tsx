@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   Image,
-  Pressable,
   SafeAreaView,
   ScrollView,
   StatusBar,
   Text,
   View,
+  Pressable,
 } from 'react-native';
 import LottieView from 'lottie-react-native';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
@@ -14,9 +15,17 @@ import ScreenBackground from '../../components/common/ScreenBackground';
 import Shimmer from '../../components/common/Shimmer';
 import GradientAvatar from '../../components/common/GradientAvatar';
 import LoadingScreen from '../../components/common/LoadingScreen';
+import AccountEarningsSection, {
+  type EarningsBreakdown,
+} from '../../components/account/AccountEarningsSection';
 import Menu from '../../components/account/Menu';
 import { PROFILE_COLORS, styles } from './AccountStyles';
-import { AccountStats, fetchAccountStats } from '../../services/miningService';
+import {
+  AccountStats,
+  fetchAccountStats,
+  fetchTransactionHistory,
+  type TransactionRecord,
+} from '../../services/miningService';
 
 const MENU_LOTTIE = require('../../assets/animations/Menu - Open and close.lottie');
 const MENU_OPEN_START_FRAME = 0;
@@ -24,10 +33,54 @@ const MENU_OPEN_END_FRAME = 60;
 const MENU_CLOSE_START_FRAME = 85;
 const MENU_CLOSE_END_FRAME = 136;
 
+const buildEarningsBreakdown = (transactions: TransactionRecord[]): EarningsBreakdown => {
+  return transactions.reduce<EarningsBreakdown>(
+    (acc, item) => {
+      const reward = Number(item.reward) || 0;
+
+      if (reward > 0) {
+        acc.lifetimeEarnings += reward;
+      }
+
+      if (item.type === 'mining' && reward > 0) {
+        acc.mining += reward;
+      }
+
+      if (item.type === 'daily_reward' && reward > 0) {
+        acc.dailyReward += reward;
+      }
+
+      if (item.type === 'bonus' && reward > 0) {
+        acc.giftReward += reward;
+      }
+
+      if (item.type === 'referral' && reward > 0) {
+        acc.referralReward += reward;
+      }
+
+      return acc;
+    },
+    {
+      mining: 0,
+      dailyReward: 0,
+      giftReward: 0,
+      referralReward: 0,
+      lifetimeEarnings: 0,
+    },
+  );
+};
+
 const AccountScreen: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [currentUser, setCurrentUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [stats, setStats] = useState<AccountStats | null>(null);
+  const [earnings, setEarnings] = useState<EarningsBreakdown>({
+    mining: 0,
+    dailyReward: 0,
+    giftReward: 0,
+    referralReward: 0,
+    lifetimeEarnings: 0,
+  });
   const [loading, setLoading] = useState(true);
 
   const lottieRef = useRef<LottieView>(null);
@@ -65,8 +118,18 @@ const AccountScreen: React.FC = () => {
       const user = auth().currentUser;
       setCurrentUser(user);
 
-      const accountStats = await fetchAccountStats();
-      setStats(accountStats);
+      const [statsResult, transactionsResult] = await Promise.allSettled([
+        fetchAccountStats(),
+        fetchTransactionHistory(),
+      ]);
+
+      if (statsResult.status === 'fulfilled') {
+        setStats(statsResult.value);
+      }
+
+      if (transactionsResult.status === 'fulfilled') {
+        setEarnings(buildEarningsBreakdown(transactionsResult.value));
+      }
     } catch {
       // Stats fetch failed — fall through with null stats; UI already renders safely.
     } finally {
@@ -77,6 +140,13 @@ const AccountScreen: React.FC = () => {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+      return undefined;
+    }, [loadData]),
+  );
 
   const userName = currentUser?.displayName || 'Floki User';
   const userPhoto = currentUser?.photoURL || null;
@@ -95,8 +165,6 @@ const AccountScreen: React.FC = () => {
           >
             <View style={styles.content}>
               <View style={styles.profileHero}>
-                <View style={styles.heroFrameOuter} />
-                <View style={styles.heroFrameInner} />
                 <View style={styles.avatarShell}>
                   <Shimmer style={styles.avatarShimmerWrap}>
                     <View style={styles.avatarInner}>
@@ -104,13 +172,14 @@ const AccountScreen: React.FC = () => {
                         <Image
                           style={styles.avatarImage}
                           source={{ uri: userPhoto }}
+                          resizeMode="cover"
                           accessibilityLabel={`${userName} avatar`}
                         />
                       ) : (
                         <GradientAvatar
                           seed={avatarSeed}
-                          size={96}
-                          borderRadius={12}
+                          size={72}
+                          borderRadius={10}
                           style={styles.avatarImage}
                         />
                       )}
@@ -131,24 +200,7 @@ const AccountScreen: React.FC = () => {
                 </View>
               </Pressable>
 
-              <Pressable style={styles.rigCard}>
-                <View style={styles.rigAccent} />
-                <View style={styles.rigRow}>
-                  <View style={styles.rigText}>
-                    <Text style={styles.rigTitle} numberOfLines={1}>
-                      Mining Rig
-                    </Text>
-                    <Text style={styles.rigEfficiency} numberOfLines={1}>
-                      Efficiency: {stats?.miningSpeed || '1 KH/s'}
-                    </Text>
-                  </View>
-                </View>
-                <Pressable style={styles.boostBtn} accessibilityRole="button">
-                  <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
-                  <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
-                  <Text style={styles.boostBtnText}>ACTIVE</Text>
-                </Pressable>
-              </Pressable>
+              <AccountEarningsSection earnings={earnings} />
             </View>
           </ScrollView>
 

@@ -10,14 +10,23 @@
  *   longer need to call navigation.replace('Home') themselves.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   NavigationContainer,
   useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { AuthStackParamList } from '../types/authTypes';
+import { AuthStackParamList, UserData } from '../types/authTypes';
+import {
+  clearSessionUser,
+  getAuthTransitionPending,
+  getCurrentSessionUser,
+  subscribeToAuthTransition,
+  subscribeToSessionUser,
+  verifyCurrentUser,
+} from '../services/authService';
+import { firebaseSignOut } from '../services/firebase';
 import RewardsScreen from '../screens/rewards-screen/RewardsScreen';
 import HomeScreen from '../screens/home/HomeScreen';
 import WalletScreen from '../screens/wallet/WalletScreen';
@@ -26,6 +35,7 @@ import MenuScreen from '../screens/menu/MenuScreen';
 import Splash from '../screens/splash/Splash';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
+import BannedScreen from '../screens/Auth/BannedScreen';
 import BottomNav from './BottomNav';
 import ScreenBackground from '../components/common/ScreenBackground';
 
@@ -62,25 +72,98 @@ const MainStack: React.FC = () => (
   </Stack.Navigator>
 );
 
+const BannedStack: React.FC = () => (
+  <Stack.Navigator
+    initialRouteName="Banned"
+    screenOptions={{
+      headerShown: false,
+      contentStyle: { backgroundColor: 'transparent' },
+    }}
+  >
+    <Stack.Screen name="Banned" component={BannedScreen} />
+  </Stack.Navigator>
+);
+
 const AppNavigator: React.FC = () => {
   const navRef = useNavigationContainerRef<AuthStackParamList>();
   const [routeName, setRouteName] = useState<string | undefined>(undefined);
 
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
+  const [sessionUser, setSessionUser] = useState<UserData | null>(getCurrentSessionUser());
+  const [authTransitionPending, setAuthTransitionPending] = useState<boolean>(
+    getAuthTransitionPending(),
+  );
   const [authResolved, setAuthResolved] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(true);
+  const initialAuthPendingRef = useRef(true);
+
+  useEffect(() => subscribeToSessionUser(setSessionUser), []);
+
+  useEffect(() => subscribeToAuthTransition(setAuthTransitionPending), []);
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(nextUser => {
+      const isInitialResolve = initialAuthPendingRef.current;
+      initialAuthPendingRef.current = false;
       setUser(nextUser);
+      if (!nextUser) {
+        clearSessionUser();
+      }
       setAuthResolved(true);
+      setSessionChecked(!(isInitialResolve && !!nextUser));
     });
     return unsubscribe;
   }, []);
 
-  const bootstrapping = !authResolved || !splashDone;
+  useEffect(() => {
+    if (sessionChecked || !user) return;
+
+    let cancelled = false;
+
+    (async () => {
+      const result = await verifyCurrentUser();
+      if (cancelled) return;
+
+      if (result.kind === 'valid' && result.user?.status === 'deactivated') {
+        try {
+          await firebaseSignOut();
+          return;
+        } catch {
+          // fall through and keep the session guarded until a later retry
+        }
+      }
+
+      if (result.kind === 'invalid') {
+        try {
+          await firebaseSignOut();
+          return;
+        } catch {
+          // fall through and let future protected requests surface the issue
+        }
+      }
+
+      setSessionChecked(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionChecked, user]);
+
+  const bootstrapping = !authResolved || !splashDone || (!!user && !sessionChecked);
+  const canEnterApp =
+    !!user &&
+    sessionChecked &&
+    !authTransitionPending &&
+    sessionUser?.status !== 'deactivated';
+  const isBanned = !!sessionUser?.isBanned;
   const showBottomNav =
-    !bootstrapping && !!user && !!routeName && MAIN_ROUTES.includes(routeName);
+    !bootstrapping &&
+    canEnterApp &&
+    !isBanned &&
+    !!routeName &&
+    MAIN_ROUTES.includes(routeName);
 
   if (bootstrapping) {
     return (
@@ -97,7 +180,7 @@ const AppNavigator: React.FC = () => {
       onStateChange={() => setRouteName(navRef.getCurrentRoute()?.name)}
     >
       <ScreenBackground>
-        {user ? <MainStack /> : <AuthStack />}
+        {!canEnterApp ? <AuthStack /> : isBanned ? <BannedStack /> : <MainStack />}
         {showBottomNav && (
           <BottomNav
             currentRoute={routeName}

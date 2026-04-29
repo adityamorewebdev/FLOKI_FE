@@ -6,9 +6,11 @@ import MenuInfoCTA from '../MenuInfoCTA';
 import { styles } from '../MenuInfoContent.styles';
 import MenuInfoHeader from '../MenuInfoHeader';
 import MenuInfoHero from '../MenuInfoHero';
+import { AppSettingFaqItem } from '../../../types/authTypes';
 
 type Props = {
   onClose: () => void;
+  faqItems?: AppSettingFaqItem[];
 };
 
 const QUESTIONS = [
@@ -34,7 +36,14 @@ const QUESTIONS = [
   },
 ];
 
-const FaqMenuContent: React.FC<Props> = ({ onClose }) => (
+const normalizeQuestion = (question: AppSettingFaqItem | (typeof QUESTIONS)[number]) => ({
+  key: 'question' in question ? question.question : question.title,
+  icon: question.icon || 'help-circle-outline',
+  title: 'question' in question ? question.question : question.title,
+  body: 'answer' in question ? question.answer : question.body,
+});
+
+const FaqMenuContent: React.FC<Props> = ({ onClose, faqItems }) => (
   <>
     <MenuInfoHeader
       title="FAQ"
@@ -43,21 +52,25 @@ const FaqMenuContent: React.FC<Props> = ({ onClose }) => (
     />
     <MenuInfoHero icon="frequently-asked-questions" />
     <View style={styles.section}>
-      {QUESTIONS.map(question => (
-        <View key={question.title} style={styles.itemCard}>
-          <View style={styles.itemIcon}>
-            <MaterialCommunityIcons
-              name={question.icon}
-              size={20}
-              color={premiumColors.goldLight}
-            />
+      {(faqItems && faqItems.length > 0 ? faqItems : QUESTIONS).map(rawQuestion => {
+        const question = normalizeQuestion(rawQuestion);
+
+        return (
+          <View key={question.key} style={styles.itemCard}>
+            <View style={styles.itemIcon}>
+              <MaterialCommunityIcons
+                name={question.icon as any}
+                size={20}
+                color={premiumColors.goldLight}
+              />
+            </View>
+            <View style={styles.itemCopy}>
+              <Text style={styles.itemTitle}>{question.title}</Text>
+              <Text style={styles.itemBody}>{question.body}</Text>
+            </View>
           </View>
-          <View style={styles.itemCopy}>
-            <Text style={styles.itemTitle}>{question.title}</Text>
-            <Text style={styles.itemBody}>{question.body}</Text>
-          </View>
-        </View>
-      ))}
+        );
+      })}
     </View>
     <MenuInfoCTA label="View All" onPress={onClose} />
   </>

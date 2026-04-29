@@ -6,48 +6,30 @@ import MenuInfoCTA from '../MenuInfoCTA';
 import { styles } from '../MenuInfoContent.styles';
 import MenuInfoHeader from '../MenuInfoHeader';
 import MenuInfoHero from '../MenuInfoHero';
+import { AppSettings } from '../../../types/authTypes';
 
 type Props = {
   onClose: () => void;
+  terms?: AppSettings['terms'] | null;
 };
 
-const TERMS = [
-  {
-    icon: 'account-check-outline',
-    title: 'Account responsibility',
-    body: 'You are responsible for keeping your login details safe and your account activity accurate.',
-  },
-  {
-    icon: 'diamond-stone',
-    title: 'Rewards and balances',
-    body: 'Displayed values can change with network conditions, plan activity, and verification status.',
-  },
-  {
-    icon: 'alert-circle-outline',
-    title: 'Service availability',
-    body: 'Features may be updated, paused, or adjusted to keep the platform stable and secure.',
-  },
-  {
-    icon: 'refresh-circle',
-    title: 'Policy updates',
-    body: 'Terms may change as services evolve, and continued use means the latest version applies.',
-  },
-];
-
-const TermsMenuContent: React.FC<Props> = ({ onClose }) => (
+const TermsMenuContent: React.FC<Props> = ({ onClose, terms }) => (
   <>
     <MenuInfoHeader
-      title="Terms & Conditions"
-      subtitle="The essentials for using FLOKI mining, rewards, and account services."
+      title={terms?.title || 'Terms & Conditions'}
+      subtitle={
+        terms?.subtitle ||
+        'The essentials for using FLOKI mining, rewards, and account services.'
+      }
       onClose={onClose}
     />
     <MenuInfoHero icon="file-document-outline" />
     <View style={styles.section}>
-      {TERMS.map(term => (
+      {(terms?.items || []).map(term => (
         <View key={term.title} style={styles.itemCard}>
           <View style={styles.itemIcon}>
             <MaterialCommunityIcons
-              name={term.icon}
+              name={(term.icon || 'file-document-outline') as any}
               size={20}
               color={premiumColors.goldLight}
             />

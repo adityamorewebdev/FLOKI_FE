@@ -1,7 +1,8 @@
 import React from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LoadingScreen from '../../components/common/LoadingScreen';
+import ReportMenuContent from '../../components/menu/sections/ReportMenuContent';
 import {
   getCurrentSessionUser,
   rollbackFirebaseSession,
@@ -28,29 +29,38 @@ const BannedScreen: React.FC = () => {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" backgroundColor={premiumColors.ink} />
-      <View style={styles.card}>
-        <View style={styles.iconWrap}>
-          <MaterialCommunityIcons
-            name="account-cancel-outline"
-            size={36}
-            color={colors.text.onGold}
-          />
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.card}>
+          <View style={styles.iconWrap}>
+            <MaterialCommunityIcons
+              name="account-cancel-outline"
+              size={36}
+              color={colors.text.onGold}
+            />
+          </View>
+          <Text style={styles.eyebrow}>ACCOUNT RESTRICTED</Text>
+          <Text style={styles.title}>This account is banned</Text>
+          <Text style={styles.body}>
+            {user?.bannedReason ||
+              'Your account has been banned. Please contact support for more information.'}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleSignOut}
+            style={styles.button}
+            disabled={signingOut}
+          >
+            <Text style={styles.buttonText}>Sign Out</Text>
+          </TouchableOpacity>
         </View>
-        <Text style={styles.eyebrow}>ACCOUNT RESTRICTED</Text>
-        <Text style={styles.title}>This account is banned</Text>
-        <Text style={styles.body}>
-          {user?.bannedReason ||
-            'Your account has been banned. Please contact support for more information.'}
-        </Text>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={handleSignOut}
-          style={styles.button}
-          disabled={signingOut}
-        >
-          <Text style={styles.buttonText}>Sign Out</Text>
-        </TouchableOpacity>
-      </View>
+
+        <View style={styles.reportCard}>
+          <ReportMenuContent embedded />
+        </View>
+      </ScrollView>
 
       <LoadingScreen
         visible={signingOut}
@@ -65,8 +75,19 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: premiumColors.ink,
-    justifyContent: 'center',
+  },
+  scrollContent: {
     paddingHorizontal: spacing.xl4,
+    paddingVertical: spacing.xl4,
+    gap: spacing.xl3,
+  },
+  reportCard: {
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: premiumColors.hairlineStrong,
+    backgroundColor: premiumColors.panel,
+    paddingHorizontal: spacing.xl4,
+    paddingVertical: spacing.xl3,
   },
   card: {
     borderRadius: radii.xl,

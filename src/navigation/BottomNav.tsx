@@ -70,6 +70,10 @@ const BottomNav: React.FC<Props> = ({ currentRoute, onNavigate }) => {
 
   const handlePress = (item: (typeof items)[number]) => {
     if (item.route) {
+      if (currentRoute === item.route) {
+        return;
+      }
+
       // Trigger Interstitial Ad specifically for Account navigation
       if (item.route === 'Account') {
         if (loaded) {

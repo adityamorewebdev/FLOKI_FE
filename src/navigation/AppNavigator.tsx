@@ -13,12 +13,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   NavigationContainer,
+  StackActions,
   useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { AuthStackParamList, UserData } from '../types/authTypes';
+import { AppSettings, AuthStackParamList, UserData } from '../types/authTypes';
 import {
+  acceptTerms,
   clearSessionUser,
   getAuthTransitionPending,
   getCurrentSessionUser,
@@ -27,6 +29,10 @@ import {
   verifyCurrentUser,
 } from '../services/authService';
 import { firebaseSignOut } from '../services/firebase';
+import {
+  fetchAppSettings,
+  getCachedAppSettings,
+} from '../services/appSettingsService';
 import RewardsScreen from '../screens/rewards-screen/RewardsScreen';
 import HomeScreen from '../screens/home/HomeScreen';
 import WalletScreen from '../screens/wallet/WalletScreen';
@@ -38,6 +44,8 @@ import RegisterScreen from '../screens/Auth/RegisterScreen';
 import BannedScreen from '../screens/Auth/BannedScreen';
 import BottomNav from './BottomNav';
 import ScreenBackground from '../components/common/ScreenBackground';
+import TermsConfirmationModal from '../components/common/TermsConfirmationModal';
+import ForegroundNotificationBanner from '../components/common/ForegroundNotificationBanner';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -90,17 +98,38 @@ const AppNavigator: React.FC = () => {
 
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [sessionUser, setSessionUser] = useState<UserData | null>(getCurrentSessionUser());
+  const [appSettings, setAppSettings] = useState<AppSettings | null>(getCachedAppSettings());
   const [authTransitionPending, setAuthTransitionPending] = useState<boolean>(
     getAuthTransitionPending(),
   );
   const [authResolved, setAuthResolved] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
   const [sessionChecked, setSessionChecked] = useState(true);
+  const [termsBusy, setTermsBusy] = useState(false);
   const initialAuthPendingRef = useRef(true);
 
   useEffect(() => subscribeToSessionUser(setSessionUser), []);
 
   useEffect(() => subscribeToAuthTransition(setAuthTransitionPending), []);
+
+  useEffect(() => {
+    if (!user) {
+      setAppSettings(getCachedAppSettings());
+      return;
+    }
+
+    const cached = getCachedAppSettings();
+    if (cached) {
+      setAppSettings(cached);
+      return;
+    }
+
+    fetchAppSettings()
+      .then(setAppSettings)
+      .catch(() => {
+        // App can continue with fallback content if settings fetch fails.
+      });
+  }, [user]);
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(nextUser => {
@@ -154,10 +183,16 @@ const AppNavigator: React.FC = () => {
   const bootstrapping = !authResolved || !splashDone || (!!user && !sessionChecked);
   const canEnterApp =
     !!user &&
+    !!sessionUser &&
     sessionChecked &&
     !authTransitionPending &&
     sessionUser?.status !== 'deactivated';
   const isBanned = !!sessionUser?.isBanned;
+  const mustConfirmTerms =
+    canEnterApp &&
+    !isBanned &&
+    Boolean(sessionUser?.termsConfirmationRequired) &&
+    Boolean(appSettings?.terms);
   const showBottomNav =
     !bootstrapping &&
     canEnterApp &&
@@ -184,9 +219,38 @@ const AppNavigator: React.FC = () => {
         {showBottomNav && (
           <BottomNav
             currentRoute={routeName}
-            onNavigate={route => navRef.navigate(route as never)}
+            onNavigate={route => {
+              if (routeName === route || !navRef.isReady()) {
+                return;
+              }
+
+              const state = navRef.getRootState();
+              const routeExists = state?.routes?.some(item => item.name === route);
+
+              if (routeExists) {
+                navRef.dispatch(StackActions.popTo(route));
+                return;
+              }
+
+              navRef.navigate(route as never);
+            }}
           />
         )}
+        <ForegroundNotificationBanner />
+        <TermsConfirmationModal
+          visible={mustConfirmTerms}
+          terms={appSettings?.terms || null}
+          about={appSettings?.about || null}
+          busy={termsBusy}
+          onConfirm={async () => {
+            try {
+              setTermsBusy(true);
+              await acceptTerms();
+            } finally {
+              setTermsBusy(false);
+            }
+          }}
+        />
       </ScreenBackground>
     </NavigationContainer>
   );

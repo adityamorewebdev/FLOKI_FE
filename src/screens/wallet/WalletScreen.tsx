@@ -34,6 +34,14 @@ import {
   type TransactionRecord,
 } from '../../services/miningService';
 
+type WalletCache = {
+  totalBalance: number;
+  pendingWithdrawals: WithdrawalRecord[];
+  paidWithdrawals: WithdrawalRecord[];
+};
+
+let walletCache: WalletCache | null = null;
+
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
@@ -195,13 +203,17 @@ const ConfirmWithdrawModal: React.FC<ConfirmModalProps> = ({
 
 const WalletScreen: React.FC = () => {
   const [tab, setTab] = useState<TxStatus>('paid');
-  const [totalBalance, setTotalBalance] = useState<number>(0);
-  const [pendingWithdrawals, setPendingWithdrawals] = useState<WithdrawalRecord[]>([]);
-  const [paidWithdrawals, setPaidWithdrawals] = useState<WithdrawalRecord[]>([]);
+  const [totalBalance, setTotalBalance] = useState<number>(walletCache?.totalBalance || 0);
+  const [pendingWithdrawals, setPendingWithdrawals] = useState<WithdrawalRecord[]>(
+    walletCache?.pendingWithdrawals || [],
+  );
+  const [paidWithdrawals, setPaidWithdrawals] = useState<WithdrawalRecord[]>(
+    walletCache?.paidWithdrawals || [],
+  );
   const [recentTransactions, setRecentTransactions] = useState<TransactionRecord[]>([]);
   const [recentLoading, setRecentLoading] = useState(false);
   const [recentError, setRecentError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!walletCache);
   const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showRecentModal, setShowRecentModal] = useState(false);
@@ -235,15 +247,27 @@ const WalletScreen: React.FC = () => {
     }
   }, []);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
+  const loadAll = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+    }
     await Promise.all([loadBalance(), loadPendingWithdrawals(), loadPaidWithdrawals()]);
-    setLoading(false);
+    if (!silent) {
+      setLoading(false);
+    }
   }, [loadBalance, loadPendingWithdrawals, loadPaidWithdrawals]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  useEffect(() => {
+    walletCache = {
+      totalBalance,
+      pendingWithdrawals,
+      paidWithdrawals,
+    };
+  }, [paidWithdrawals, pendingWithdrawals, totalBalance]);
 
   /* ---- recent transactions modal ---- */
 

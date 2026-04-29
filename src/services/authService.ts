@@ -8,6 +8,10 @@ import auth from '@react-native-firebase/auth';
 import { API_ENDPOINTS } from '../utils/constants';
 import { AuthResponse, UserData } from '../types/authTypes';
 import { firebaseSignOut } from './firebase';
+import {
+  clearAppSettingsCache,
+  primeAppSettingsCache,
+} from './appSettingsService';
 
 type SessionUserListener = (user: UserData | null) => void;
 type AuthTransitionListener = (pending: boolean) => void;
@@ -24,6 +28,9 @@ const normalizeSessionUser = (user?: UserData | null): UserData | null => {
     ...user,
     isBanned: Boolean(user.isBanned),
     bannedReason: user.bannedReason || '',
+    termsConfirmationRequired: Boolean(user.termsConfirmationRequired),
+    acceptedTermsVersion: user.acceptedTermsVersion || '',
+    termsAcceptedAt: user.termsAcceptedAt || null,
   };
 };
 
@@ -47,6 +54,7 @@ export const subscribeToSessionUser = (
 
 export const clearSessionUser = () => {
   publishSessionUser(null);
+  clearAppSettingsCache();
 };
 
 const publishAuthTransition = (pending: boolean) => {
@@ -127,6 +135,10 @@ const apiRequest = async (
       throw error;
     }
 
+    if (data.appSettings) {
+      primeAppSettingsCache(data.appSettings);
+    }
+
     if (response.ok && data.user) {
       publishSessionUser(data.user);
     }
@@ -147,6 +159,7 @@ export const registerUser = async (
   email: string,
   idToken: string,
   referralCode?: string,
+  fcmToken?: string,
 ): Promise<AuthResponse> => {
   return apiRequest(API_ENDPOINTS.REGISTER, {
     name: name.trim(),
@@ -154,16 +167,19 @@ export const registerUser = async (
     idToken,
     provider: 'email',
     referralCode: referralCode?.trim().toUpperCase() || undefined,
+    fcmToken: fcmToken?.trim() || undefined,
   });
 };
 
 export const loginUser = async (
   email: string,
   idToken: string,
+  fcmToken?: string,
 ): Promise<AuthResponse> => {
   return apiRequest(API_ENDPOINTS.LOGIN, {
     email: email.toLowerCase().trim(),
     idToken,
+    fcmToken: fcmToken?.trim() || undefined,
   });
 };
 
@@ -172,6 +188,7 @@ export const googleAuthUser = async (
   email: string,
   idToken: string,
   referralCode?: string,
+  fcmToken?: string,
 ): Promise<AuthResponse> => {
   return apiRequest(API_ENDPOINTS.GOOGLE, {
     name: name.trim(),
@@ -179,11 +196,26 @@ export const googleAuthUser = async (
     idToken,
     provider: 'google',
     referralCode: referralCode?.trim().toUpperCase() || undefined,
+    fcmToken: fcmToken?.trim() || undefined,
   });
 };
 
 export const deactivateAccount = async (): Promise<AuthResponse> => {
   return apiRequest(API_ENDPOINTS.DEACTIVATE, {}, 'DELETE');
+};
+
+export const acceptTerms = async (): Promise<AuthResponse> => {
+  return apiRequest(API_ENDPOINTS.ACCEPT_TERMS, {}, 'POST');
+};
+
+export const recordLogout = async (): Promise<AuthResponse> => {
+  return apiRequest(API_ENDPOINTS.LOGOUT, {}, 'POST');
+};
+
+export const syncPushToken = async (fcmToken: string): Promise<AuthResponse> => {
+  return apiRequest(API_ENDPOINTS.PUSH_TOKEN, {
+    fcmToken: fcmToken.trim(),
+  }, 'POST');
 };
 
 export type VerifySessionResult =
@@ -206,6 +238,9 @@ export const verifyCurrentUser = async (): Promise<VerifySessionResult> => {
 
     if (response.ok) {
       const data: AuthResponse = await response.json();
+      if (data.appSettings) {
+        primeAppSettingsCache(data.appSettings);
+      }
       publishSessionUser(data.user);
       return { kind: 'valid', user: normalizeSessionUser(data.user) };
     }

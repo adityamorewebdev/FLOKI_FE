@@ -23,8 +23,6 @@ import { PROFILE_COLORS, styles } from './AccountStyles';
 import {
   AccountStats,
   fetchAccountStats,
-  fetchTransactionHistory,
-  type TransactionRecord,
 } from '../../services/miningService';
 
 const MENU_LOTTIE = require('../../assets/animations/Menu - Open and close.lottie');
@@ -33,55 +31,24 @@ const MENU_OPEN_END_FRAME = 60;
 const MENU_CLOSE_START_FRAME = 85;
 const MENU_CLOSE_END_FRAME = 136;
 
-const buildEarningsBreakdown = (transactions: TransactionRecord[]): EarningsBreakdown => {
-  return transactions.reduce<EarningsBreakdown>(
-    (acc, item) => {
-      const reward = Number(item.reward) || 0;
-
-      if (reward > 0) {
-        acc.lifetimeEarnings += reward;
-      }
-
-      if (item.type === 'mining' && reward > 0) {
-        acc.mining += reward;
-      }
-
-      if (item.type === 'daily_reward' && reward > 0) {
-        acc.dailyReward += reward;
-      }
-
-      if (item.type === 'bonus' && reward > 0) {
-        acc.giftReward += reward;
-      }
-
-      if (item.type === 'referral' && reward > 0) {
-        acc.referralReward += reward;
-      }
-
-      return acc;
-    },
-    {
-      mining: 0,
-      dailyReward: 0,
-      giftReward: 0,
-      referralReward: 0,
-      lifetimeEarnings: 0,
-    },
-  );
+const EMPTY_EARNINGS: EarningsBreakdown = {
+  mining: 0,
+  dailyReward: 0,
+  giftReward: 0,
+  referralReward: 0,
+  lifetimeEarnings: 0,
 };
+
+let accountStatsCache: AccountStats | null = null;
 
 const AccountScreen: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [currentUser, setCurrentUser] = useState<FirebaseAuthTypes.User | null>(null);
-  const [stats, setStats] = useState<AccountStats | null>(null);
-  const [earnings, setEarnings] = useState<EarningsBreakdown>({
-    mining: 0,
-    dailyReward: 0,
-    giftReward: 0,
-    referralReward: 0,
-    lifetimeEarnings: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<AccountStats | null>(accountStatsCache);
+  const [earnings, setEarnings] = useState<EarningsBreakdown>(
+    accountStatsCache?.earnings || EMPTY_EARNINGS,
+  );
+  const [loading, setLoading] = useState(!accountStatsCache);
 
   const lottieRef = useRef<LottieView>(null);
   const directionRef = useRef<'open' | 'close' | null>(null);
@@ -113,27 +80,24 @@ const AccountScreen: React.FC = () => {
     directionRef.current = null;
   };
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
+      if (!silent) {
+        setLoading(true);
+      }
       const user = auth().currentUser;
       setCurrentUser(user);
 
-      const [statsResult, transactionsResult] = await Promise.allSettled([
-        fetchAccountStats(),
-        fetchTransactionHistory(),
-      ]);
-
-      if (statsResult.status === 'fulfilled') {
-        setStats(statsResult.value);
-      }
-
-      if (transactionsResult.status === 'fulfilled') {
-        setEarnings(buildEarningsBreakdown(transactionsResult.value));
-      }
+      const statsResult = await fetchAccountStats();
+      accountStatsCache = statsResult;
+      setStats(statsResult);
+      setEarnings(statsResult.earnings || EMPTY_EARNINGS);
     } catch {
       // Stats fetch failed — fall through with null stats; UI already renders safely.
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -143,7 +107,7 @@ const AccountScreen: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      loadData();
+      loadData(true);
       return undefined;
     }, [loadData]),
   );
@@ -236,7 +200,7 @@ const AccountScreen: React.FC = () => {
         <LoadingScreen
           visible={loading}
           overlay
-          message="Loading your profile…"
+          message="Loading your profile..."
         />
       </SafeAreaView>
     </ScreenBackground>

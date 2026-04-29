@@ -553,43 +553,53 @@ export const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: premiumColors.goldLight,
   },
+  multiplierBubbleMeta: {
+    fontSize: fontSize.xxs,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    marginTop: 2,
+    letterSpacing: letterSpacing.wide,
+  },
   multiplierBubbleSelected: {
     backgroundColor: premiumColors.goldMuted,
     borderColor: premiumColors.goldLight,
+  },
+  multiplierBubbleCurrent: {
+    backgroundColor: premiumColors.glowSoft,
+    borderColor: premiumColors.goldLight,
+  },
+  multiplierBubbleLocked: {
+    opacity: 0.45,
   },
   bubbleTop: {
     top: 4,
     alignSelf: 'center',
   },
   bubbleUpperLeft: {
-    left: 52,
+    left: 38,
     top: 42,
   },
   bubbleUpperRight: {
-    right: 52,
+    right: 38,
     top: 42,
   },
   bubbleLeft: {
-    left: 2,
+    left: -2,
     top: 128,
   },
   bubbleRight: {
-    right: 2,
+    right: -2,
     top: 128,
   },
   bubbleLowerLeft: {
-    left: 46,
-    bottom: 48,
+    left: 38,
+    bottom: 42,
   },
   bubbleLowerRight: {
-    right: 46,
-    bottom: 48,
+    right: 38,
+    bottom: 42,
   },
-  bubbleBottomLeft: {
-    left: 18,
-    bottom: 18,
-  },
-  bubbleBottomRight: {
+  bubbleBottom: {
     alignSelf: 'center',
     bottom: 4,
   },
@@ -613,6 +623,19 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl5,
     borderRadius: radii.pill,
     backgroundColor: premiumButtons.primary.backgroundColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  upgradeBtnSecondary: {
+    alignSelf: 'center',
+    minWidth: 180,
+    minHeight: 48,
+    marginTop: spacing.base,
+    paddingHorizontal: spacing.xl5,
+    borderRadius: radii.pill,
+    backgroundColor: premiumColors.panelLift,
+    borderWidth: 1,
+    borderColor: premiumColors.hairlineStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },

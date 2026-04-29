@@ -14,7 +14,8 @@ import {
   API_BASE_URL as ENV_API_BASE_URL, 
   GOOGLE_WEB_CLIENT_ID as ENV_GOOGLE_WEB_CLIENT_ID,
   ADMOB_BANNER_ID as ENV_ADMOB_BANNER_ID,
-  ADMOB_INTERSTITIAL_ID as ENV_ADMOB_INTERSTITIAL_ID
+  ADMOB_INTERSTITIAL_ID as ENV_ADMOB_INTERSTITIAL_ID,
+  ADMOB_REWARDED_ID as ENV_ADMOB_REWARDED_ID
 } from '@env';
 
 // ========================
@@ -45,6 +46,7 @@ export const GOOGLE_WEB_CLIENT_ID = ENV_GOOGLE_WEB_CLIENT_ID || '';
 // AdMob Configuration
 export const ADMOB_BANNER_ID = ENV_ADMOB_BANNER_ID || 'ca-app-pub-5465130983588230/6124111754';
 export const ADMOB_INTERSTITIAL_ID = ENV_ADMOB_INTERSTITIAL_ID || 'ca-app-pub-5465130983588230/9657222140';
+export const ADMOB_REWARDED_ID = ENV_ADMOB_REWARDED_ID || ADMOB_INTERSTITIAL_ID;
 
 
 
@@ -54,6 +56,10 @@ export const API_ENDPOINTS = {
   LOGIN: `${API_BASE_URL}/api/auth/login`,
   GOOGLE: `${API_BASE_URL}/api/auth/google`,
   ME: `${API_BASE_URL}/api/auth/me`,
+  APP_SETTINGS: `${API_BASE_URL}/api/auth/settings`,
+  ACCEPT_TERMS: `${API_BASE_URL}/api/auth/terms/accept`,
+  LOGOUT: `${API_BASE_URL}/api/auth/logout`,
+  PUSH_TOKEN: `${API_BASE_URL}/api/auth/push-token`,
   MINING_STATUS: `${API_BASE_URL}/api/mining/status`,
   MINING_START: `${API_BASE_URL}/api/mining/start`,
   MINING_MULTIPLIER: `${API_BASE_URL}/api/mining/multiplier`,
@@ -70,6 +76,8 @@ export const API_ENDPOINTS = {
   GIFT_CLAIM: `${API_BASE_URL}/api/gift/claim`,
   REPORTS: `${API_BASE_URL}/api/reports`,
   REFERRAL_SUMMARY: `${API_BASE_URL}/api/referrals/summary`,
+  NOTIFICATIONS: `${API_BASE_URL}/api/notifications`,
+  NOTIFICATIONS_READ_ALL: `${API_BASE_URL}/api/notifications/read-all`,
   DEACTIVATE: `${API_BASE_URL}/api/auth`,
 } as const;
 

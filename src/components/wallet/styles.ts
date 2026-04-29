@@ -289,6 +289,23 @@ export const styles = StyleSheet.create({
     shadowOffset: premiumButtons.active.shadowOffset,
     elevation: premiumButtons.active.elevation,
   },
+  premiumGoldButtonBase: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '48%',
+    backgroundColor: premiumButtons.primaryBase.backgroundColor,
+    opacity: 0.58,
+  },
+  premiumGoldButtonHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '46%',
+    backgroundColor: premiumButtons.primaryHighlight.backgroundColor,
+  },
   tabLabel: {
     fontWeight: fontWeight.bold,
     fontSize: fontSize.base,

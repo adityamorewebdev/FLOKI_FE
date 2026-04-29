@@ -25,7 +25,8 @@ import {
 } from '../../../services/reportService';
 
 type Props = {
-  onClose: () => void;
+  onClose?: () => void;
+  embedded?: boolean;
 };
 
 type ReportTab = 'issue' | 'history';
@@ -53,7 +54,7 @@ const formatDate = (value: string | null) => {
 const getStatusLabel = (status: ReportListItem['status'] | ReportDetails['status']) =>
   status === 'resolved' ? 'Resolved' : 'Pending';
 
-const ReportMenuContent: React.FC<Props> = ({ onClose }) => {
+const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
   const currentEmail = auth().currentUser?.email?.toLowerCase().trim() || '';
   const [activeTab, setActiveTab] = useState<ReportTab>('issue');
   const [description, setDescription] = useState('');
@@ -174,11 +175,20 @@ const ReportMenuContent: React.FC<Props> = ({ onClose }) => {
 
   return (
     <>
-      <MenuInfoHeader
-        title="Report Center"
-        subtitle="We're here to help solve any issues you encounter."
-        onClose={onClose}
-      />
+      {!embedded ? (
+        <MenuInfoHeader
+          title="Report Center"
+          subtitle="We're here to help solve any issues you encounter."
+          onClose={onClose || (() => {})}
+        />
+      ) : (
+        <View style={styles.embeddedReportHeader}>
+          <Text style={styles.embeddedReportTitle}>Report Your Ban</Text>
+          <Text style={styles.embeddedReportSubtitle}>
+            Submit a report and track its review status from this screen.
+          </Text>
+        </View>
+      )}
 
       <View style={styles.reportTabs}>
         <Pressable

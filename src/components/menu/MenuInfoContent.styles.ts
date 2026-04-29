@@ -468,6 +468,26 @@ export const styles = StyleSheet.create({
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
+  embeddedReportHeader: {
+    marginTop: spacing.sm,
+    marginBottom: spacing.base,
+    alignItems: 'center',
+  },
+  embeddedReportTitle: {
+    textAlign: 'center',
+    fontSize: fontSize.xl4,
+    fontWeight: fontWeight.black,
+    color: premiumColors.goldLight,
+  },
+  embeddedReportSubtitle: {
+    marginTop: spacing.sm,
+    textAlign: 'center',
+    fontSize: fontSize.base,
+    lineHeight: 20,
+    fontWeight: fontWeight.medium,
+    color: premiumColors.textMuted,
+    paddingHorizontal: spacing.base,
+  },
   reportTabs: {
     flexDirection: 'row',
     gap: spacing.base,

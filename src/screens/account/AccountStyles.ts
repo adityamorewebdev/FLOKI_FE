@@ -153,7 +153,8 @@ export const styles = StyleSheet.create({
     padding: 4,
   },
   avatarImage: {
-    flex: 1,
+    width: '100%',
+    height: '100%',
     borderRadius: radii.base,
   },
   playerName: {
@@ -301,12 +302,11 @@ export const styles = StyleSheet.create({
     elevation: 7,
   },
   earningsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'column',
     gap: spacing.base,
   },
   earningsCard: {
-    width: '48%',
+    width: '100%',
     minHeight: 152,
     backgroundColor: PROFILE_COLORS.rigCardTop,
     borderRadius: radii.lg,

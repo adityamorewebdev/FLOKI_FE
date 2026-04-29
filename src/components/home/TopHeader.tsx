@@ -51,7 +51,12 @@ const TopHeader: React.FC<Props> = ({ coins, showCoins = true }) => {
             resizeMode={FastImage.resizeMode.cover}
           />
         ) : (
-          <GradientAvatar seed={seed} size={40} borderRadius={20} />
+          <GradientAvatar
+            seed={seed}
+            size={40}
+            borderRadius={20}
+            style={styles.avatarImage}
+          />
         )}
       </View>
     </View>

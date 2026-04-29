@@ -15,13 +15,13 @@ import PromoCards from '../../components/home/PromoCards';
 import TimerSelectionModal, {
   type MiningTimerOption,
 } from '../../components/home/TimerSelectionModal';
-import UpgradeMultiplierModal from '../../components/home/UpgradeMultiplierModal';
 import UpgradeMiningModal from '../../components/home/UpgradeMiningModal';
 import RewardClaimedModal from '../../components/rewards-screen/RewardClaimedModal';
 // import StatsGrid from '../../components/home/StatsGrid';
 import TopHeader from '../../components/home/TopHeader';
 import { styles, COLORS } from '../../components/home/HomeStyles';
 import { useInterstitialAd } from '../../hooks/useInterstitialAd';
+import { useRewardedMiningAd } from '../../hooks/useRewardedMiningAd';
 
 import {
   buildServerClock,
@@ -45,10 +45,8 @@ const HomeScreen: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [rewardStatus, setRewardStatus] = useState<RewardStatus>(null);
   const [timerModalOpen, setTimerModalOpen] = useState(false);
-  const [flowMultiplierOpen, setFlowMultiplierOpen] = useState(false);
   const [flowSpeedOpen, setFlowSpeedOpen] = useState(false);
   const [selectedTimer, setSelectedTimer] = useState<MiningTimerOption | null>(null);
-  const [selectedMultiplier, setSelectedMultiplier] = useState(1);
   const [miningClaimed, setMiningClaimed] = useState<{ amount: string } | null>(null);
 
   /* ---------- tick logic ---------- */
@@ -138,12 +136,13 @@ const HomeScreen: React.FC = () => {
         .catch(() => {
           // Periodic refresh failure is non-fatal — keep prior state.
         });
-    }, 5000);
+    }, 20000);
 
     return () => clearInterval(statusRefresh);
   }, [rewardStatus, session, startTick]);
 
   const { showAd } = useInterstitialAd();
+  const { showRewardedAd, showing: rewardedAdShowing } = useRewardedMiningAd();
 
   /* ---------- actions ---------- */
 
@@ -155,12 +154,6 @@ const HomeScreen: React.FC = () => {
   const handleTimerNext = useCallback((option: MiningTimerOption) => {
     setSelectedTimer(option);
     setTimerModalOpen(false);
-    setFlowMultiplierOpen(true);
-  }, []);
-
-  const handleMultiplierNext = useCallback((multiplier: number) => {
-    setSelectedMultiplier(multiplier);
-    setFlowMultiplierOpen(false);
     setFlowSpeedOpen(true);
   }, []);
 
@@ -169,28 +162,39 @@ const HomeScreen: React.FC = () => {
     try {
       setBusy(true);
       setFlowSpeedOpen(false);
+      const { adId } = await showRewardedAd();
       const active = await startMining({
         durationSeconds: selectedTimer.durationSeconds,
-        multiplier: selectedMultiplier,
+        multiplier: 1,
+        adWatched: true,
+        adId,
+        unlockHistory: [
+          {
+            multiplier: 1,
+            adId,
+          },
+        ],
       });
       setSession(active);
       setRewardStatus('mining');
       startTick(active);
-      
-      // Trigger Interstitial Ad
-      showAd();
     } catch (err: any) {
       Alert.alert('Mining', err?.message || 'Could not start mining.');
     } finally {
       setBusy(false);
     }
-  }, [busy, selectedMultiplier, selectedTimer, session, startTick, showAd]);
+  }, [busy, selectedTimer, session, showRewardedAd, startTick]);
 
   const handleActiveMultiplierUpgrade = useCallback(async (multiplier: number) => {
     if (busy || !session || rewardStatus !== 'mining') return;
     try {
       setBusy(true);
-      const active = await updateMiningMultiplier(multiplier);
+      const { adId } = await showRewardedAd();
+      const active = await updateMiningMultiplier({
+        multiplier,
+        adWatched: true,
+        adId,
+      });
       setSession(active);
       setRewardStatus('mining');
       startTick(active);
@@ -199,7 +203,7 @@ const HomeScreen: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  }, [busy, rewardStatus, session, startTick]);
+  }, [busy, rewardStatus, session, showRewardedAd, startTick]);
 
   const handleClaim = useCallback(async () => {
     if (busy) return;
@@ -240,8 +244,10 @@ const HomeScreen: React.FC = () => {
             <TopHeader coins={coins} isMining={rewardStatus === 'mining'} />
 
             <PromoCards
-              currentMultiplier={session?.multiplier || selectedMultiplier}
+              currentMultiplier={session?.currentMultiplier || 1}
               onMultiplierUpgrade={handleActiveMultiplierUpgrade}
+              busy={busy || rewardedAdShowing}
+              canUpgrade={!!session && rewardStatus === 'mining'}
             />
 
             <MiningHero
@@ -268,13 +274,6 @@ const HomeScreen: React.FC = () => {
           onNext={handleTimerNext}
         />
 
-        <UpgradeMultiplierModal
-          visible={flowMultiplierOpen}
-          onClose={() => setFlowMultiplierOpen(false)}
-          onUpgrade={handleMultiplierNext}
-          actionLabel="NEXT"
-        />
-
         <UpgradeMiningModal
           visible={flowSpeedOpen}
           onClose={() => setFlowSpeedOpen(false)}
@@ -293,7 +292,7 @@ const HomeScreen: React.FC = () => {
         />
 
         <LoadingScreen
-          visible={loading || busy}
+          visible={loading || busy || rewardedAdShowing}
           overlay
           message={busy ? 'Please wait…' : 'Loading mining status…'}
         />

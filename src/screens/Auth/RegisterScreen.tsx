@@ -2,8 +2,6 @@
  * RegisterScreen
  * Email/Password registration with strict validation
  * Also supports Google Sign-In
- *
- * Flow: Validate → Firebase createUser → Get UID → Backend register → MongoDB
  */
 
 import React, { useState, useCallback } from 'react';
@@ -41,20 +39,19 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
 import styles from './RegisterStyles';
+import { getDevicePushToken } from '../../services/notificationService';
 
 type RegisterScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 };
 
 const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
-  // === Form State ===
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // === UI State ===
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
@@ -62,21 +59,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   const [apiError, setApiError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // ========================
-  // Input Handlers
-  // ========================
-
-  /** Handle full name input */
   const handleFullNameChange = useCallback((text: string) => {
     setFullName(text);
     setApiError('');
     setErrors(prev => ({ ...prev, name: validateName(text) }));
   }, []);
 
-  /**
-   * Handle email input — ENFORCE LOWERCASE
-   * Automatically converts to lowercase while typing
-   */
   const handleEmailChange = useCallback((text: string) => {
     const lowercaseEmail = text.toLowerCase();
     setEmail(lowercaseEmail);
@@ -89,7 +77,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     setApiError('');
   }, []);
 
-  /** Handle password input */
   const handlePasswordChange = useCallback(
     (text: string) => {
       setPassword(text);
@@ -105,7 +92,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     [confirmPassword],
   );
 
-  /** Handle confirm password input */
   const handleConfirmPasswordChange = useCallback(
     (text: string) => {
       setConfirmPassword(text);
@@ -118,23 +104,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     [password],
   );
 
-  /** Mark field as touched on blur */
   const handleBlur = useCallback((field: string) => {
     setTouched(prev => ({ ...prev, [field]: true }));
   }, []);
 
-  // ========================
-  // Auth Handlers
-  // ========================
-
-  /**
-   * Email/Password Registration Flow
-   * 1. Validate all fields
-   * 2. Create user in Firebase
-   * 3. Send to backend to store in MongoDB
-   */
   const handleRegister = async () => {
-    // Mark all fields as touched
     setTouched({
       name: true,
       email: true,
@@ -142,7 +116,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       confirmPassword: true,
     });
 
-    // Validate all fields
     const nameErr = validateName(fullName);
     const emailErr = validateEmail(email);
     const passErr = validatePassword(password);
@@ -155,7 +128,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       confirmPassword: confirmPassErr,
     });
 
-    // Check if form is valid
     if (nameErr || emailErr || passErr || confirmPassErr) {
       return;
     }
@@ -166,26 +138,20 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
     try {
       setAuthTransitionPending(true);
-      // Step 1: Create user in Firebase
       const firebaseUser = await firebaseSignUp(email, password);
-
-      // Step 2: Get ID Token for backend verification
       const idToken = await getFreshFirebaseIdToken(firebaseUser);
+      const fcmToken = await getDevicePushToken().catch(() => '');
 
-      // Step 3: Store user in MongoDB via backend
       const response = await registerUser(
         fullName.trim(),
         email.toLowerCase().trim(),
         idToken,
         referralCode,
+        fcmToken,
       );
 
       if (response.success) {
-        setSuccessMessage('Account created successfully! 🎉');
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Rewards' }],
-        });
+        setSuccessMessage('Account created successfully!');
       }
     } catch (error: any) {
       await rollbackFirebaseSession();
@@ -196,12 +162,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     }
   };
 
-  /**
-   * Google Sign-In Flow
-   * 1. Open Google Sign-In modal
-   * 2. Authenticate with Firebase
-   * 3. Send to backend to store/find in MongoDB
-   */
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     setApiError('');
@@ -209,26 +169,20 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
     try {
       setAuthTransitionPending(true);
-      // Step 1 & 2: Google Sign-In + Firebase Auth
       const firebaseUser = await firebaseGoogleSignIn();
-
-      // Step 3: Get ID Token for backend verification
       const idToken = await getFreshFirebaseIdToken(firebaseUser);
+      const fcmToken = await getDevicePushToken().catch(() => '');
 
-      // Step 4: Sync with backend
       const response = await googleAuthUser(
         firebaseUser.displayName || '',
         firebaseUser.email || '',
         idToken,
         referralCode,
+        fcmToken,
       );
 
       if (response.success) {
-        setSuccessMessage('Signed in with Google successfully! 🎉');
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Rewards' }],
-        });
+        setSuccessMessage('Signed in with Google successfully!');
       }
     } catch (error: any) {
       await rollbackFirebaseSession();
@@ -239,10 +193,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     }
   };
 
-  // ========================
-  // Derived State
-  // ========================
-
   const isFormValid =
     !validateName(fullName) &&
     !validateEmail(email) &&
@@ -251,23 +201,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   const isAnyLoading = loading || googleLoading;
   const isPrimaryDisabled = !isFormValid || isAnyLoading;
 
-  // ========================
-  // Render
-  // ========================
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={premiumColors.ink} />
 
-      {/* Background layers */}
       <View pointerEvents="none" style={styles.bgLayer1} />
       <View pointerEvents="none" style={styles.bgLayer2} />
-
-      {/* Soft golden glows */}
       <View pointerEvents="none" style={styles.glowTopRight} />
       <View pointerEvents="none" style={styles.glowBottomLeft} />
-
-      {/* Decorative diagonal streaks */}
       <View pointerEvents="none" style={styles.line1} />
       <View pointerEvents="none" style={styles.line2} />
       <View pointerEvents="none" style={styles.line3} />
@@ -281,28 +222,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Glass card */}
           <View style={styles.glassCard}>
             <View style={styles.innerHighlight} />
             <View pointerEvents="none" style={styles.innerBorder} />
-            <View
-              pointerEvents="none"
-              style={[styles.corner, styles.cornerTopLeft]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.corner, styles.cornerTopRight]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.corner, styles.cornerBottomLeft]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.corner, styles.cornerBottomRight]}
-            />
+            <View pointerEvents="none" style={[styles.corner, styles.cornerTopLeft]} />
+            <View pointerEvents="none" style={[styles.corner, styles.cornerTopRight]} />
+            <View pointerEvents="none" style={[styles.corner, styles.cornerBottomLeft]} />
+            <View pointerEvents="none" style={[styles.corner, styles.cornerBottomRight]} />
 
-            {/* Header */}
             <View style={styles.headerContainer}>
               <Text style={styles.headerAccent}>GET STARTED</Text>
               <Text style={styles.headerTitle}>Create Account</Text>
@@ -311,25 +238,21 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               </Text>
             </View>
 
-            {/* Error Alert */}
             {apiError ? (
               <View style={styles.errorAlert}>
-                <Text style={styles.errorAlertIcon}>❌</Text>
+                <Text style={styles.errorAlertIcon}>X</Text>
                 <Text style={styles.errorAlertText}>{apiError}</Text>
               </View>
             ) : null}
 
-            {/* Success Alert */}
             {successMessage ? (
               <View style={styles.successAlert}>
-                <Text style={styles.successAlertIcon}>✅</Text>
+                <Text style={styles.successAlertIcon}>OK</Text>
                 <Text style={styles.successAlertText}>{successMessage}</Text>
               </View>
             ) : null}
 
-            {/* Registration Form */}
             <View style={styles.formContainer}>
-              {/* Full Name Input */}
               <CustomInput
                 label="Full Name"
                 placeholder="Enter your full name"
@@ -344,7 +267,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                 editable={!isAnyLoading}
               />
 
-              {/* Email Input — LOWERCASE ENFORCED */}
               <CustomInput
                 label="Email Address"
                 placeholder="enter your email"
@@ -360,7 +282,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                 editable={!isAnyLoading}
               />
 
-              {/* Password Input */}
               <CustomInput
                 label="Password"
                 placeholder="Create a strong password"
@@ -375,7 +296,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                 editable={!isAnyLoading}
               />
 
-              {/* Confirm Password Input */}
               <CustomInput
                 label="Confirm Password"
                 placeholder="Re-enter your password"
@@ -401,7 +321,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               editable={!isAnyLoading}
             />
 
-            {/* Register Button — solid gold */}
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={handleRegister}
@@ -418,14 +337,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               )}
             </TouchableOpacity>
 
-            {/* Divider */}
             <View style={styles.dividerContainer}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>Sign up with</Text>
               <View style={styles.dividerLine} />
             </View>
 
-            {/* Google Sign-In Button */}
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={handleGoogleSignIn}
@@ -448,7 +365,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               </View>
             </TouchableOpacity>
 
-            {/* Footer — Navigate to Login */}
             <View style={styles.footerContainer}>
               <Text style={styles.footerText}>Already have an account?</Text>
               <TouchableOpacity
@@ -465,7 +381,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       <LoadingScreen
         visible={isAnyLoading}
         overlay
-        message={googleLoading ? 'Signing in with Google…' : 'Creating your account…'}
+        message={googleLoading ? 'Signing in with Google...' : 'Creating your account...'}
       />
     </View>
   );

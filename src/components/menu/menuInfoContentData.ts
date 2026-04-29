@@ -1,4 +1,5 @@
 export type MenuInfoSection =
+  | 'about'
   | 'notifications'
   | 'report'
   | 'faq'
@@ -9,6 +10,7 @@ export type MenuInfoSection =
   | 'referral';
 
 const MENU_INFO_SECTIONS: MenuInfoSection[] = [
+  'about',
   'notifications',
   'report',
   'faq',

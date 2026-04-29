@@ -58,7 +58,7 @@ const GradientAvatar: React.FC<Props> = ({ seed, size, style, borderRadius }) =>
       <View
         pointerEvents="none"
         style={[
-          StyleSheet.absoluteFillObject,
+          StyleSheet.absoluteFill,
           {
             backgroundColor: secondary,
             opacity: 0.7,
@@ -70,7 +70,7 @@ const GradientAvatar: React.FC<Props> = ({ seed, size, style, borderRadius }) =>
       <Text
         style={[
           styles.initial,
-          { fontSize: size * 0.42, lineHeight: size * 0.5 },
+          { fontSize: size * 0.42, lineHeight: Math.round(size * 0.42) },
         ]}
         allowFontScaling={false}
       >
@@ -90,6 +90,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     letterSpacing: 0.5,
+    includeFontPadding: false,
+    textAlign: 'center',
+    textAlignVertical: 'center',
     textShadowColor: 'rgba(0,0,0,0.35)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,

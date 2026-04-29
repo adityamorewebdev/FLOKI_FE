@@ -50,6 +50,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import LoadingScreen from '../../components/common/LoadingScreen';
 import { palette, premiumColors } from '../../theme';
 import styles from './LoginStyles';
+import { getDevicePushToken } from '../../services/notificationService';
 
 type LoginScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -132,9 +133,10 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       // Step 2: Get ID Token for backend verification
       const idToken = await getFreshFirebaseIdToken(firebaseUser);
+      const fcmToken = await getDevicePushToken().catch(() => '');
 
       // Step 3: Verify / fetch user from MongoDB
-      const response = await loginUser(email.toLowerCase().trim(), idToken);
+      const response = await loginUser(email.toLowerCase().trim(), idToken, fcmToken);
 
       if (response.success) {
         showSuccessToast(`Welcome back, ${response.user?.name}! 🎉`);
@@ -165,12 +167,15 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
       // Step 3: Get ID Token for backend verification
       const idToken = await getFreshFirebaseIdToken(firebaseUser);
+      const fcmToken = await getDevicePushToken().catch(() => '');
 
       // Step 4: Sync with backend
       const response = await googleAuthUser(
         firebaseUser.displayName || '',
         firebaseUser.email || '',
         idToken,
+        undefined,
+        fcmToken,
       );
 
       if (response.success) {

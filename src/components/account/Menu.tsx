@@ -8,9 +8,10 @@ import ConfirmModal from '../common/ConfirmModal';
 import { firebaseSignOut } from '../../services/firebase';
 import { isMenuInfoSection } from '../menu/MenuInfoContent';
 import { AuthStackParamList } from '../../types/authTypes';
-import { deactivateAccount } from '../../services/authService';
+import { deactivateAccount, recordLogout } from '../../services/authService';
 
 type MenuItemKey =
+  | 'about'
   | 'transactionHistory'
   | 'leaderDashboard'
   | 'referral'
@@ -39,6 +40,7 @@ const MENU_ITEMS: MenuItem[] = [
   { key: 'report', label: 'Report', icon: 'flag-outline' },
   { key: 'faq', label: 'FAQ', icon: 'book-open-page-variant-outline' },
   { key: 'terms', label: 'Terms & Conditions', icon: 'file-document-outline' },
+  { key: 'about', label: 'About Us', icon: 'information-outline' },
   { key: 'connectUs', label: 'Connect Us', icon: 'share-variant-outline' },
   { key: 'delete', label: 'Delete', icon: 'trash-can-outline' },
   { key: 'logout', label: 'Logout', icon: 'logout' },
@@ -59,6 +61,11 @@ const Menu: React.FC<MenuProps> = ({ visible, onClose, onSelect }) => {
   const performLogout = async () => {
     setLogoutConfirmVisible(false);
     try {
+      try {
+        await recordLogout();
+      } catch {
+        // Logout metadata is best-effort only.
+      }
       await firebaseSignOut();
       onClose();
     } catch (error: any) {

@@ -61,13 +61,7 @@ const AccountEarningsSection: React.FC<AccountEarningsSectionProps> = ({ earning
       <View style={styles.earningsPanel}>
         <View style={styles.earningsGrid}>
           {statCards.map(card => (
-            <View
-              key={card.key}
-              style={[
-                styles.earningsCard,
-                card.key === 'lifetime' && styles.earningsCardWide,
-              ]}
-            >
+            <View key={card.key} style={styles.earningsCard}>
               <View style={styles.earningsCardIconWrap}>
                 <MaterialCommunityIcons
                   name={card.icon}

@@ -28,7 +28,7 @@ export type MiningSession = {
   remainingSeconds: number;
   isComplete: boolean;
   isClaimable: boolean;
-  multiplier: number;
+  currentMultiplier: number;
   baseDollarValue: number;
   coinPrice: number;
   rateValue: number;
@@ -44,6 +44,8 @@ export type MultiplierHistoryEntry = {
   earnedPoints?: number;
   expectedPoints?: number;
   duration?: number;
+  adWatched?: boolean;
+  adId?: string;
 };
 
 export type ClaimResult = {
@@ -126,6 +128,12 @@ export const fetchMiningStatus = async (): Promise<MiningSession | null> => {
 export type StartMiningInput = {
   durationSeconds: number;
   multiplier: number;
+  adWatched: boolean;
+  adId: string;
+  unlockHistory: Array<{
+    multiplier: number;
+    adId: string;
+  }>;
 };
 
 export const startMining = async (input?: StartMiningInput): Promise<MiningSession> => {
@@ -137,11 +145,19 @@ export const startMining = async (input?: StartMiningInput): Promise<MiningSessi
   return data.session;
 };
 
-export const updateMiningMultiplier = async (multiplier: number): Promise<MiningSession> => {
+export type UpdateMiningMultiplierInput = {
+  multiplier: number;
+  adWatched: boolean;
+  adId: string;
+};
+
+export const updateMiningMultiplier = async (
+  input: UpdateMiningMultiplierInput,
+): Promise<MiningSession> => {
   const data = await request<{ success: boolean; session: MiningSession }>(
     API_ENDPOINTS.MINING_MULTIPLIER,
     'POST',
-    { multiplier },
+    input,
   );
   return data.session;
 };
@@ -196,6 +212,13 @@ export const fetchWalletBalance = async (): Promise<number> => {
 export type AccountStats = {
   totalWithdrawal: number;
   miningSpeed: string;
+  earnings?: {
+    mining: number;
+    dailyReward: number;
+    giftReward: number;
+    referralReward: number;
+    lifetimeEarnings: number;
+  };
 };
 
 export type LeaderboardEntry = {
@@ -287,12 +310,9 @@ export const computeLiveCoins = (
   if (Array.isArray(session.multiplierHistory) && session.multiplierHistory.length > 0) {
     return session.multiplierHistory.reduce((total, entry) => {
       const segmentStart = new Date(entry.startTime).getTime();
-      const storedDurationMs = entry.duration && entry.duration > 0
-        ? segmentStart + entry.duration * 1000
-        : null;
       const rawSegmentEnd = entry.endTime
         ? new Date(entry.endTime).getTime()
-        : storedDurationMs || nowMs;
+        : nowMs;
       const segmentEnd = Math.min(rawSegmentEnd, nowMs, startMs + session.durationSeconds * 1000);
       const elapsedSec = Math.max(0, Math.floor((segmentEnd - segmentStart) / 1000));
       const rateValue = session.baseDollarValue / session.coinPrice;

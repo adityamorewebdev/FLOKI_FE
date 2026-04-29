@@ -15,6 +15,8 @@ export type DailyRewardData = {
   status: DailyRewardStatus[];
   coinPrice: number;
   multipliers: number[];
+  miningStartedToday?: boolean;
+  availabilityMessage?: string;
 };
 
 const getAuthToken = async (): Promise<string> => {
@@ -43,7 +45,12 @@ const request = async <T>(
   }
 
   const response = await fetch(url, init);
-  const data = await response.json();
+  let data: any = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
 
   if (!response.ok || data?.success === false) {
     throw new Error(data?.message || 'Request failed.');
@@ -65,6 +72,12 @@ export const fetchDailyRewardStatus = async (): Promise<DailyRewardData> => {
   return data.status;
 };
 
-export const claimDailyReward = async (dayNumber: number): Promise<any> => {
-  return request(API_ENDPOINTS.DAILY_REWARDS_CLAIM, 'POST', { dayNumber });
+export const claimDailyReward = async (
+  dayNumber: number,
+  rewardAd: { adWatched: boolean; adId: string },
+): Promise<any> => {
+  return request(API_ENDPOINTS.DAILY_REWARDS_CLAIM, 'POST', {
+    dayNumber,
+    ...rewardAd,
+  });
 };

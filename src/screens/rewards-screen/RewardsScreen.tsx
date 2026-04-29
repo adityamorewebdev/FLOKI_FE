@@ -5,8 +5,8 @@ import {
   View,
   ScrollView,
   Text,
-  Pressable,
   Alert,
+  Pressable,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ScreenBackground from '../../components/common/ScreenBackground';
@@ -18,8 +18,10 @@ import { styles } from '../../components/rewards-screen/styles';
 import {
   fetchDailyRewardStatus,
   claimDailyReward,
+  DailyRewardData,
   DailyRewardStatus,
 } from '../../services/dailyRewardService';
+import { useRewardedMiningAd } from '../../hooks/useRewardedMiningAd';
 import { palette } from '../../theme';
 
 const DailyRewardCard = ({
@@ -52,10 +54,18 @@ const DailyRewardCard = ({
 
         <View style={styles.cardBody}>
           {isClaimed ? (
-            <MaterialCommunityIcons name="check-circle" size={40} color={palette.successGreen} />
+            <MaterialCommunityIcons
+              name="check-circle"
+              size={40}
+              color={palette.successGreen}
+            />
           ) : isLocked ? (
             <View style={styles.lockCoins}>
-              <MaterialCommunityIcons name="lock" size={30} color={palette.amberDeep} />
+              <MaterialCommunityIcons
+                name="lock"
+                size={30}
+                color={palette.amberDeep}
+              />
             </View>
           ) : (
             <MaterialCommunityIcons name="gift" size={40} color={palette.gold} />
@@ -100,24 +110,36 @@ const DailyRewardCard = ({
 const RewardsScreen = () => {
   const [loading, setLoading] = useState(true);
   const [claimingDay, setClaimingDay] = useState<number | null>(null);
-  const [rewardData, setRewardData] = useState<{
-    status: DailyRewardStatus[];
-    coinPrice: number;
-    multipliers: number[];
+  const [rewardData, setRewardData] = useState<DailyRewardData | null>(null);
+  const [claimedInfo, setClaimedInfo] = useState<{
+    day: number;
+    amount: string;
   } | null>(null);
-  const [claimedInfo, setClaimedInfo] = useState<{ day: number; amount: string } | null>(null);
+  const { showRewardedAd, showing: rewardedAdShowing } = useRewardedMiningAd();
 
-  const loadStatus = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = (await fetchDailyRewardStatus()) as any;
-      setRewardData(data);
-    } catch {
-      Alert.alert('Error', 'Failed to load daily rewards status.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadStatus = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) {
+          setLoading(true);
+        }
+        const data = (await fetchDailyRewardStatus()) as any;
+        setRewardData(data);
+      } catch (error: any) {
+        if (!silent && !rewardData) {
+          Alert.alert(
+            'Error',
+            error?.message || 'Failed to load daily rewards status.',
+          );
+        }
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [rewardData],
+  );
 
   useEffect(() => {
     loadStatus();
@@ -125,15 +147,9 @@ const RewardsScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
-      const interval = setInterval(() => {
-        fetchDailyRewardStatus()
-          .then((data) => setRewardData(data as any))
-          .catch(() => {
-            // Silent — keep last-known reward data.
-          });
-      }, 2000);
-      return () => clearInterval(interval);
-    }, []),
+      loadStatus(true);
+      return undefined;
+    }, [loadStatus]),
   );
 
   const getDayAmount = (dayIndex: number) => {
@@ -146,7 +162,11 @@ const RewardsScreen = () => {
   const handleClaim = async (day: number) => {
     try {
       setClaimingDay(day);
-      await claimDailyReward(day);
+      const { adId } = await showRewardedAd();
+      await claimDailyReward(day, {
+        adWatched: true,
+        adId,
+      });
       const amount = getDayAmount(day - 1);
       setClaimedInfo({ day, amount });
       await loadStatus();
@@ -176,6 +196,11 @@ const RewardsScreen = () => {
               <Text style={styles.sectionSubText}>
                 Return each day to claim your tribute
               </Text>
+              {!!rewardData?.availabilityMessage ? (
+                <Text style={styles.sectionSubText}>
+                  {rewardData.availabilityMessage}
+                </Text>
+              ) : null}
             </View>
 
             {rewardData ? (
@@ -203,9 +228,13 @@ const RewardsScreen = () => {
         onClose={() => setClaimedInfo(null)}
       />
       <LoadingScreen
-        visible={(loading && !rewardData) || claimingDay !== null}
+        visible={(loading && !rewardData) || claimingDay !== null || rewardedAdShowing}
         overlay
-        message={claimingDay !== null ? 'Claiming reward…' : 'Loading daily rewards…'}
+        message={
+          claimingDay !== null || rewardedAdShowing
+            ? 'Preparing your reward...'
+            : 'Loading daily rewards...'
+        }
       />
     </ScreenBackground>
   );

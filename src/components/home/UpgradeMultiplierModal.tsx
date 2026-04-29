@@ -6,30 +6,54 @@ import Shimmer from '../common/Shimmer';
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onUpgrade?: (multiplier: number) => void;
+  currentMultiplier: number;
+  onUpgrade?: (multiplier: number) => void | Promise<void>;
   actionLabel?: string;
+  busy?: boolean;
+  mode?: 'active' | 'start';
+  highestUnlockedMultiplier?: number;
+  selectedMultiplier?: number;
+  onSelectMultiplier?: (multiplier: number) => void;
+  onUnlockNext?: (multiplier: number) => void | Promise<void>;
 };
 
 const MULTIPLIERS = [
   { label: 'x1', value: 1, style: styles.bubbleTop },
-  { label: 'x2', value: 2, style: styles.bubbleUpperLeft },
-  { label: 'x4', value: 4, style: styles.bubbleUpperRight },
-  { label: 'x8', value: 8, style: styles.bubbleLeft },
-  { label: 'x10', value: 10, style: styles.bubbleRight },
+  { label: 'x2', value: 2, style: styles.bubbleUpperRight },
+  { label: 'x4', value: 4, style: styles.bubbleRight },
+  { label: 'x8', value: 8, style: styles.bubbleLowerRight },
+  { label: 'x10', value: 10, style: styles.bubbleBottom },
   { label: 'x15', value: 15, style: styles.bubbleLowerLeft },
-  { label: 'x20', value: 20, style: styles.bubbleLowerRight },
-  { label: 'x25', value: 25, style: styles.bubbleBottomRight },
+  { label: 'x20', value: 20, style: styles.bubbleLeft },
+  { label: 'x25', value: 25, style: styles.bubbleUpperLeft },
 ];
 
 const UpgradeMultiplierModal: React.FC<Props> = ({
   visible,
   onClose,
+  currentMultiplier,
   onUpgrade,
   actionLabel = 'UPGRADE',
+  busy = false,
+  mode = 'active',
+  highestUnlockedMultiplier,
+  onSelectMultiplier,
 }) => {
   const orbitalScaleRef = useRef(new Animated.Value(1)).current;
   const orbitalOpacityRef = useRef(new Animated.Value(1)).current;
-  const [selectedMultiplier, setSelectedMultiplier] = useState(1);
+  const currentIndex = Math.max(0, MULTIPLIERS.findIndex((item) => item.value === currentMultiplier));
+  const unlockedIndex = highestUnlockedMultiplier
+    ? MULTIPLIERS.findIndex((item) => item.value === highestUnlockedMultiplier)
+    : (mode === 'start' ? -1 : currentIndex);
+  const nextMultiplier = MULTIPLIERS[unlockedIndex + 1] || null;
+  const defaultSelectedMultiplier = mode === 'start'
+    ? currentMultiplier
+    : (nextMultiplier?.value ?? currentMultiplier);
+  const [selectedMultiplier, setSelectedMultiplier] = useState(defaultSelectedMultiplier);
+
+  useEffect(() => {
+    setSelectedMultiplier(defaultSelectedMultiplier);
+  }, [currentMultiplier, defaultSelectedMultiplier, visible]);
 
   useEffect(() => {
     if (visible) {
@@ -95,7 +119,9 @@ const UpgradeMultiplierModal: React.FC<Props> = ({
           </View>
 
           <Text style={styles.modalSubtitle}>
-            Boost mining speed and earnings instantly.
+            {mode === 'start'
+              ? 'Mining starts at x1. Tap next to continue to speed selection.'
+              : 'Unlock one next multiplier at a time by watching an ad.'}
           </Text>
 
           <View style={styles.orbitalWrap}>
@@ -117,19 +143,44 @@ const UpgradeMultiplierModal: React.FC<Props> = ({
               ]}
             />
 
-            {MULTIPLIERS.map(({ label, value, style }) => (
-              <Pressable
-                key={label}
-                onPress={() => setSelectedMultiplier(value)}
-                style={[
-                  styles.multiplierBubble,
-                  style,
-                  selectedMultiplier === value && styles.multiplierBubbleSelected,
-                ]}
-              >
-                <Text style={styles.multiplierBubbleText}>{label}</Text>
-              </Pressable>
-            ))}
+            {MULTIPLIERS.map(({ label, value, style }, index) => {
+              const isCurrent = mode === 'active' && value === currentMultiplier;
+              const isUnlocked = mode === 'start' ? value === currentMultiplier : index <= unlockedIndex;
+              const isNext = value === nextMultiplier?.value;
+              const isSelected = selectedMultiplier === value;
+              const isLocked = !isUnlocked && !isNext;
+
+              return (
+                <Pressable
+                  key={label}
+                  disabled={busy || (!isUnlocked && !isNext)}
+                  onPress={() => {
+                    if (isUnlocked) {
+                      setSelectedMultiplier(value);
+                      onSelectMultiplier?.(value);
+                      return;
+                    }
+                    if (isNext) {
+                      setSelectedMultiplier(value);
+                    }
+                  }}
+                  style={[
+                    styles.multiplierBubble,
+                    style,
+                    isCurrent && styles.multiplierBubbleCurrent,
+                    isSelected && styles.multiplierBubbleSelected,
+                    isLocked && styles.multiplierBubbleLocked,
+                  ]}
+                >
+                  <Text style={styles.multiplierBubbleText}>{label}</Text>
+                  <Text style={styles.multiplierBubbleMeta}>
+                    {mode === 'start'
+                      ? (value === currentMultiplier ? 'START' : 'LOCK')
+                      : (isCurrent ? 'LIVE' : isUnlocked ? 'READY' : isNext ? 'NEXT' : 'LOCK')}
+                  </Text>
+                </Pressable>
+              );
+            })}
 
             <View style={styles.gemCore}>
               <Image
@@ -140,11 +191,39 @@ const UpgradeMultiplierModal: React.FC<Props> = ({
             </View>
           </View>
 
-          <Pressable onPress={() => (onUpgrade ? onUpgrade(selectedMultiplier) : onClose())}>
-            <Shimmer style={styles.upgradeBtn} duration={1800}>
-              <Text style={styles.upgradeBtnText}>{actionLabel}</Text>
-            </Shimmer>
-          </Pressable>
+          {nextMultiplier && mode !== 'start' ? (
+            <Pressable
+              disabled={busy}
+              onPress={() => {
+                onUpgrade?.(nextMultiplier.value);
+              }}
+            >
+              <Shimmer style={styles.upgradeBtn} duration={1800}>
+                <Text style={styles.upgradeBtnText}>
+                  {`${actionLabel} ${nextMultiplier.value}X`}
+                </Text>
+              </Shimmer>
+            </Pressable>
+          ) : null}
+
+          {mode === 'start' ? (
+            <Pressable
+              disabled={busy}
+              onPress={() => {
+                if (!onUpgrade) {
+                  onClose();
+                  return;
+                }
+                onUpgrade(currentMultiplier);
+              }}
+            >
+              <Shimmer style={styles.upgradeBtn} duration={1800}>
+                <Text style={styles.upgradeBtnText}>
+                  {actionLabel}
+                </Text>
+              </Shimmer>
+            </Pressable>
+          ) : null}
         </Pressable>
       </Pressable>
     </Modal>

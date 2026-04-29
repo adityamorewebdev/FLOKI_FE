@@ -3,6 +3,40 @@
  * Type definitions for authentication flow
  */
 
+export interface AppSettingFaqItem {
+  icon?: string;
+  question: string;
+  answer: string;
+}
+
+export interface AppSettingTermsItem {
+  icon?: string;
+  title: string;
+  body: string;
+}
+
+export interface AppSettingAboutItem {
+  icon?: string;
+  title: string;
+  body: string;
+}
+
+export interface AppSettings {
+  faqItems: AppSettingFaqItem[];
+  terms: {
+    title: string;
+    subtitle: string;
+    items: AppSettingTermsItem[];
+  };
+  about: {
+    title: string;
+    subtitle: string;
+    items: AppSettingAboutItem[];
+  };
+  dailyRewards?: number[];
+  coinPrice?: number;
+}
+
 // Form state for registration
 export interface RegisterFormData {
   name: string;
@@ -37,6 +71,9 @@ export interface UserData {
   status?: 'active' | 'deactivated' | 'banned';
   isBanned: boolean;
   bannedReason: string;
+  termsConfirmationRequired?: boolean;
+  acceptedTermsVersion?: string;
+  termsAcceptedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
   createdDate?: string;
@@ -49,7 +86,19 @@ export interface AuthResponse {
   errorCode?: string;
   message: string;
   user?: UserData;
+  appSettings?: AppSettings;
   errors?: string[];
+}
+
+export interface NotificationItem {
+  notificationId: string;
+  type: 'mining_started' | 'mining_claimed' | 'withdrawal_pending' | 'daily_reward';
+  title: string;
+  body: string;
+  isRead: boolean;
+  sentAt?: string | null;
+  createdAt?: string | null;
+  meta?: Record<string, string>;
 }
 
 // Firebase error mapping

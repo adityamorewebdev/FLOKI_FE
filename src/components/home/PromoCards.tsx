@@ -7,23 +7,35 @@ import UpgradeMiningModal from './UpgradeMiningModal';
 
 type Props = {
   currentMultiplier?: number;
-  onMultiplierUpgrade?: (multiplier: number) => void;
+  onMultiplierUpgrade?: (multiplier: number) => void | Promise<void>;
+  busy?: boolean;
+  canUpgrade?: boolean;
 };
 
-const PromoCards: React.FC<Props> = ({ currentMultiplier = 1, onMultiplierUpgrade }) => {
+const PromoCards: React.FC<Props> = ({
+  currentMultiplier = 1,
+  onMultiplierUpgrade,
+  busy = false,
+  canUpgrade = false,
+}) => {
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [miningModalOpen, setMiningModalOpen] = useState(false);
 
   return (
     <View style={styles.ctaRow}>
       {/* Multiplier Card */}
-      <Pressable style={styles.promoCardPress} onPress={() => setUpgradeOpen(true)}>
+      <Pressable
+        style={styles.promoCardPress}
+        onPress={() => canUpgrade && setUpgradeOpen(true)}
+      >
         <Shimmer style={[styles.goldCard, styles.multiplierBg]}>
           <View style={styles.premiumGoldButtonBase} pointerEvents="none" />
           <View style={styles.premiumGoldButtonHighlight} pointerEvents="none" />
           <Text style={styles.goldCardTitle}>x{currentMultiplier}</Text>
           <Text style={styles.goldCardCopy}>
-            Boost your mining{'\n'}Upgrade Multiplier
+            {canUpgrade
+              ? `Boost your mining${'\n'}Unlock next multiplier`
+              : `Start mining first${'\n'}to unlock upgrades`}
           </Text>
           <View style={styles.goldCardIcon}>
             <Text style={styles.promoIcon}>↗</Text>
@@ -48,6 +60,8 @@ const PromoCards: React.FC<Props> = ({ currentMultiplier = 1, onMultiplierUpgrad
       <UpgradeMultiplierModal
         visible={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
+        currentMultiplier={currentMultiplier}
+        busy={busy}
         onUpgrade={(multiplier) => {
           setUpgradeOpen(false);
           onMultiplierUpgrade?.(multiplier);

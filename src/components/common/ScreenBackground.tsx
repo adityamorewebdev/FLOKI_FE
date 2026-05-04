@@ -8,11 +8,21 @@ type Props = {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   variant?: PremiumBackgroundVariant;
+  showFloatingElements?: boolean;
 };
 
-const ScreenBackground = ({ children, style, variant = 'account' }: Props) => {
+const ScreenBackground = ({
+  children,
+  style,
+  variant = 'account',
+  showFloatingElements = true,
+}: Props) => {
   return (
-    <PremiumScreenBackground style={style} variant={variant}>
+    <PremiumScreenBackground
+      style={style}
+      variant={variant}
+      showFloatingElements={showFloatingElements}
+    >
       {children}
     </PremiumScreenBackground>
   );

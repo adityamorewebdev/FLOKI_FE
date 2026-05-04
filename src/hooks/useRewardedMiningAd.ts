@@ -5,9 +5,14 @@ import {
   RewardedAdEventType,
   TestIds,
 } from 'react-native-google-mobile-ads';
-import { ADMOB_REWARDED_ID } from '../utils/constants';
+import { FALLBACK_INTERSTITIAL_ID } from '../utils/constants';
+import { getCachedAppSettings } from '../services/appSettingsService';
 
-const rewardedUnitId = __DEV__ ? TestIds.REWARDED : ADMOB_REWARDED_ID;
+const getAdUnitId = () => {
+  if (__DEV__) return TestIds.REWARDED;
+  const settings = getCachedAppSettings();
+  return settings?.admobSettings?.rewardedId || settings?.admobSettings?.interstitialId || FALLBACK_INTERSTITIAL_ID;
+};
 
 export type RewardedMiningAdResult = {
   adId: string;
@@ -26,8 +31,9 @@ export const useRewardedMiningAd = () => {
       setShowing(true);
 
       let rewardEarned = false;
-      const watchedAdId = `${rewardedUnitId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
-      const rewarded = RewardedAd.createForAdRequest(rewardedUnitId, {
+      const adId = getAdUnitId();
+      const watchedAdId = `${adId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+      const rewarded = RewardedAd.createForAdRequest(adId, {
         requestNonPersonalizedAdsOnly: true,
       });
 

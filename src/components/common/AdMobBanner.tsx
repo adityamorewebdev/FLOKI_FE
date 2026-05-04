@@ -1,11 +1,15 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
-import { ADMOB_BANNER_ID } from '../../utils/constants';
-
-const adUnitId = __DEV__ ? TestIds.BANNER : ADMOB_BANNER_ID;
+import { FALLBACK_BANNER_ID } from '../../utils/constants';
+import { getCachedAppSettings } from '../../services/appSettingsService';
 
 const AdMobBanner: React.FC = () => {
+  const settings = getCachedAppSettings();
+  const adUnitId = __DEV__ 
+    ? TestIds.BANNER 
+    : (settings?.admobSettings?.bannerId || FALLBACK_BANNER_ID);
+
   return (
     <View style={styles.container}>
       <BannerAd

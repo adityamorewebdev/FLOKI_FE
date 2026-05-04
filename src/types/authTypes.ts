@@ -35,6 +35,12 @@ export interface AppSettings {
   };
   dailyRewards?: number[];
   coinPrice?: number;
+  referralRewardPercent?: number;
+  admobSettings?: {
+    bannerId: string;
+    interstitialId: string;
+    rewardedId: string;
+  };
 }
 
 // Form state for registration
@@ -92,7 +98,7 @@ export interface AuthResponse {
 
 export interface NotificationItem {
   notificationId: string;
-  type: 'mining_started' | 'mining_claimed' | 'withdrawal_pending' | 'daily_reward';
+  type: 'mining_started' | 'mining_claimed' | 'withdrawal_pending' | 'daily_reward' | 'mining_completed';
   title: string;
   body: string;
   isRead: boolean;

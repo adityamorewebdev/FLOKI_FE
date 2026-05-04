@@ -15,7 +15,6 @@ type Props = {
 };
 
 export const MINING_TIMER_OPTIONS: MiningTimerOption[] = [
-  { label: '1 Minute', durationSeconds: 60 },
   { label: '1 Hour', durationSeconds: 3600 },
   { label: '2 Hours', durationSeconds: 7200 },
   { label: '5 Hours', durationSeconds: 18000 },

@@ -4,36 +4,38 @@ import {
   AdEventType,
   TestIds,
 } from 'react-native-google-mobile-ads';
-import { ADMOB_INTERSTITIAL_ID } from '../utils/constants';
+import { FALLBACK_INTERSTITIAL_ID } from '../utils/constants';
+import { getCachedAppSettings } from '../services/appSettingsService';
 
-const adUnitId = __DEV__ ? TestIds.INTERSTITIAL : ADMOB_INTERSTITIAL_ID;
-
-let interstitial = InterstitialAd.createForAdRequest(adUnitId, {
-  requestNonPersonalizedAdsOnly: true,
-});
-
+let interstitial: InterstitialAd | null = null;
 let isLoaded = false;
 let isLoading = false;
 const loadListeners = new Set<(loaded: boolean) => void>();
+
+const getAdUnitId = () => {
+  if (__DEV__) return TestIds.INTERSTITIAL;
+  const settings = getCachedAppSettings();
+  return settings?.admobSettings?.interstitialId || FALLBACK_INTERSTITIAL_ID;
+};
 
 const notifyListeners = () => {
   loadListeners.forEach(listener => listener(isLoaded));
 };
 
-const attachLifecycleListeners = () => {
-  interstitial.addAdEventListener(AdEventType.LOADED, () => {
+const attachLifecycleListeners = (instance: InterstitialAd) => {
+  instance.addAdEventListener(AdEventType.LOADED, () => {
     isLoaded = true;
     isLoading = false;
     notifyListeners();
   });
 
-  interstitial.addAdEventListener(AdEventType.CLOSED, () => {
+  instance.addAdEventListener(AdEventType.CLOSED, () => {
     isLoaded = false;
     notifyListeners();
     ensureLoaded();
   });
 
-  interstitial.addAdEventListener(AdEventType.ERROR, () => {
+  instance.addAdEventListener(AdEventType.ERROR, () => {
     isLoaded = false;
     isLoading = false;
     notifyListeners();
@@ -42,6 +44,14 @@ const attachLifecycleListeners = () => {
 
 const ensureLoaded = () => {
   if (isLoaded || isLoading) return;
+
+  if (!interstitial) {
+    interstitial = InterstitialAd.createForAdRequest(getAdUnitId(), {
+      requestNonPersonalizedAdsOnly: true,
+    });
+    attachLifecycleListeners(interstitial);
+  }
+
   isLoading = true;
   try {
     interstitial.load();
@@ -50,11 +60,8 @@ const ensureLoaded = () => {
   }
 };
 
-attachLifecycleListeners();
-ensureLoaded();
-
 export const showInterstitialAd = () => {
-  if (isLoaded) {
+  if (isLoaded && interstitial) {
     try {
       interstitial.show();
     } catch {
@@ -74,7 +81,13 @@ export const useInterstitialAd = () => {
   useEffect(() => {
     const listener = (next: boolean) => setLoaded(next);
     loadListeners.add(listener);
-    ensureLoaded();
+    
+    // Defer loading until settings might be available
+    const settings = getCachedAppSettings();
+    if (settings) {
+      ensureLoaded();
+    }
+    
     return () => {
       loadListeners.delete(listener);
     };

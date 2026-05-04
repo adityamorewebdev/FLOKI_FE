@@ -10,12 +10,9 @@
 import { FirebaseErrorMap } from '../types/authTypes';
 import { palette, fontSize, fontWeight, spacing, radii } from '../theme';
 
-import { 
-  API_BASE_URL as ENV_API_BASE_URL, 
+import {
+  API_BASE_URL as ENV_API_BASE_URL,
   GOOGLE_WEB_CLIENT_ID as ENV_GOOGLE_WEB_CLIENT_ID,
-  ADMOB_BANNER_ID as ENV_ADMOB_BANNER_ID,
-  ADMOB_INTERSTITIAL_ID as ENV_ADMOB_INTERSTITIAL_ID,
-  ADMOB_REWARDED_ID as ENV_ADMOB_REWARDED_ID
 } from '@env';
 
 // ========================
@@ -40,13 +37,13 @@ export const ASSET_URIS = {
  * For physical device, use your machine's local IP address
  */
 export const API_BASE_URL = ENV_API_BASE_URL || 'http://10.0.2.2:3000';
+console.log('[DEBUG] API_BASE_URL:', API_BASE_URL);
 
 export const GOOGLE_WEB_CLIENT_ID = ENV_GOOGLE_WEB_CLIENT_ID || '';
 
-// AdMob Configuration
-export const ADMOB_BANNER_ID = ENV_ADMOB_BANNER_ID || 'ca-app-pub-5465130983588230/6124111754';
-export const ADMOB_INTERSTITIAL_ID = ENV_ADMOB_INTERSTITIAL_ID || 'ca-app-pub-5465130983588230/9657222140';
-export const ADMOB_REWARDED_ID = ENV_ADMOB_REWARDED_ID || ADMOB_INTERSTITIAL_ID;
+// AdMob Configuration (Moved to Backend Global Settings)
+export const FALLBACK_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111'; // Test ID if needed
+export const FALLBACK_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/1033173712'; // Test ID if needed
 
 
 

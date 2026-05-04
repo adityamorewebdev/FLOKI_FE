@@ -202,7 +202,7 @@ const AppNavigator: React.FC = () => {
 
   if (bootstrapping) {
     return (
-      <ScreenBackground>
+      <ScreenBackground showFloatingElements={false}>
         <Splash onComplete={() => setSplashDone(true)} />
       </ScreenBackground>
     );
@@ -214,7 +214,7 @@ const AppNavigator: React.FC = () => {
       onReady={() => setRouteName(navRef.getCurrentRoute()?.name)}
       onStateChange={() => setRouteName(navRef.getCurrentRoute()?.name)}
     >
-      <ScreenBackground>
+      <ScreenBackground showFloatingElements={canEnterApp || isBanned}>
         {!canEnterApp ? <AuthStack /> : isBanned ? <BannedStack /> : <MainStack />}
         {showBottomNav && (
           <BottomNav

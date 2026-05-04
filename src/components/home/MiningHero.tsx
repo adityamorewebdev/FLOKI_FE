@@ -7,8 +7,12 @@ import {
   Pressable,
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { styles } from './HomeStyles';
+import { premiumColors } from '../../theme';
 import type { MiningSession } from '../../services/miningService';
+import { fetchDailyRewardStatus, type DailyRewardStatus } from '../../services/dailyRewardService';
+import { fetchTransactionHistory } from '../../services/miningService';
 
 const coinStackImage = require('../../assets/images/coin-stack.png');
 const startCoinImage = require('../../assets/images/start-coin.png');
@@ -18,14 +22,6 @@ const formatTime = (seconds: number) => {
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
-
-const formatCoins = (coins: number) => {
-  if (!Number.isFinite(coins)) return '0';
-  if (coins >= 1_000_000) return `${(coins / 1_000_000).toFixed(2)}M`;
-  if (coins >= 1_000) return `${(coins / 1_000).toFixed(2)}K`;
-  if (coins >= 1) return coins.toFixed(2);
-  return coins.toFixed(6);
 };
 
 type Props = {
@@ -51,6 +47,72 @@ const MiningHero: React.FC<Props> = ({
 }) => {
   const startScale = useRef(new Animated.Value(1)).current;
   const timerScale = useRef(new Animated.Value(1)).current;
+  
+  const [streak, setStreak] = React.useState<DailyRewardStatus[]>([]);
+  const [realYield, setRealYield] = React.useState<{ day: string; value: number; active: boolean }[]>([]);
+  const [weeklyTotal, setWeeklyTotal] = React.useState('0.00');
+
+  // Load Real-time Data
+  useEffect(() => {
+    let mounted = true;
+    const loadRealData = async () => {
+      try {
+        // 1. Fetch Daily Streak
+        const dailyData = await fetchDailyRewardStatus();
+        if (mounted) setStreak(dailyData.status);
+
+        // 2. Fetch Earnings History for Graph
+        const history = await fetchTransactionHistory();
+        if (!mounted) return;
+
+        // Group last 7 days
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const todayIdx = new Date().getDay();
+        const last7Days = [];
+        
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().split('T')[0];
+          const dayName = days[d.getDay()];
+          
+          const dayTotal = history
+            .filter(t => t.createdDate.startsWith(dateStr))
+            .reduce((sum, t) => sum + (t.reward || 0), 0);
+          
+          last7Days.push({
+            day: dayName,
+            value: dayTotal,
+            active: d.getDay() === todayIdx,
+            date: dateStr
+          });
+        }
+
+        // Normalize values for graph (max height)
+        const maxVal = Math.max(...last7Days.map(d => d.value), 0.1);
+        const normalized = last7Days.map(d => ({
+          ...d,
+          value: d.value / maxVal
+        }));
+
+        setRealYield(normalized);
+        
+        // Weekly Total Calculation
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        const total = history
+          .filter(t => new Date(t.createdDate) >= weekAgo)
+          .reduce((sum, t) => sum + (t.reward || 0), 0);
+        setWeeklyTotal(total.toFixed(2));
+
+      } catch (e) {
+        console.error('Failed to load real-time hero stats', e);
+      }
+    };
+
+    loadRealData();
+    return () => { mounted = false; };
+  }, [session, coins]);
 
   // Idle coin pulse
   useEffect(() => {
@@ -72,7 +134,7 @@ const MiningHero: React.FC<Props> = ({
     return () => anim.stop();
   }, [startScale]);
 
-  // Timer animation: Tick on change, pulse when claimable
+  // Timer animation
   useEffect(() => {
     if (!session) {
       timerScale.setValue(1);
@@ -98,7 +160,6 @@ const MiningHero: React.FC<Props> = ({
       return () => loop.stop();
     }
 
-    // Animation when time ticks (every second)
     Animated.sequence([
       Animated.timing(timerScale, {
         toValue: 1.08,
@@ -119,11 +180,29 @@ const MiningHero: React.FC<Props> = ({
   return (
     <View style={styles.miningWrap}>
       <View style={styles.coinField}>
-        <FastImage source={coinStackImage} style={styles.floatingCoinA} resizeMode={FastImage.resizeMode.contain} />
-        <FastImage source={coinStackImage} style={styles.floatingCoinB} resizeMode={FastImage.resizeMode.contain} />
-        <FastImage source={coinStackImage} style={styles.floatingCoinC} resizeMode={FastImage.resizeMode.contain} />
-        <FastImage source={coinStackImage} style={styles.floatingCoinD} resizeMode={FastImage.resizeMode.contain} />
-        <FastImage source={coinStackImage} style={styles.floatingCoinE} resizeMode={FastImage.resizeMode.contain} />
+        {[0, 72, 144, 216, 288].map((angle, index) => {
+          const radius = 120;
+          const radian = ((angle - 90) * Math.PI) / 180;
+          const x = radius * Math.cos(radian);
+          const y = radius * Math.sin(radian);
+          
+          return (
+            <FastImage
+              key={`coin-${index}`}
+              source={coinStackImage}
+              style={[
+                styles.orbitalCoin,
+                {
+                  transform: [
+                    { translateX: x },
+                    { translateY: y },
+                  ],
+                },
+              ]}
+              resizeMode={FastImage.resizeMode.contain}
+            />
+          );
+        })}
 
         <View style={styles.orbitalRing} />
 
@@ -140,26 +219,94 @@ const MiningHero: React.FC<Props> = ({
             />
           </Animated.View>
         </Pressable>
-
-        {session && (
-          <View style={styles.timerWrap}>
-            <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
-              {isClaimable ? 'READY TO CLAIM' : formatTime(remaining)}
-            </Animated.Text>
-          </View>
-        )}
-        {(loading || busy) && (
-          <ActivityIndicator size="small" style={{ marginTop: 8 }} />
-        )}
       </View>
+
+      {session && (
+        <View style={styles.timerWrap}>
+          <Animated.Text style={[styles.timerText, { transform: [{ scale: timerScale }] }]}>
+            {isClaimable ? 'READY TO CLAIM' : formatTime(remaining)}
+          </Animated.Text>
+        </View>
+      )}
+
+      {(loading || busy) && (
+        <ActivityIndicator size="small" style={{ marginTop: 8 }} />
+      )}
 
       <Text style={styles.tapCopy}>
         {!session
           ? 'Tap to earn rewards'
           : isClaimable
-          ? 'Tap the coin to claim your reward'
-          : 'Mining in progress…'}
+            ? 'Tap the coin to claim your reward'
+            : 'Mining in progress…'}
       </Text>
+
+      {/* Daily Check-in Streak Calendar */}
+      <View style={styles.streakContainer}>
+        <View style={styles.streakCard}>
+          <View style={styles.streakTitleRow}>
+            <Text style={styles.streakTitle}>DAILY STREAK</Text>
+            <View style={styles.megaBadge}>
+              <Text style={styles.megaBadgeText}>DAY 7: MEGA REWARD</Text>
+            </View>
+          </View>
+          
+          <View style={styles.streakRow}>
+            {(streak.length > 0 ? streak : Array.from({ length: 7 }).map((_, i) => ({ day: i + 1, status: 'locked' as const }))).map((item, idx) => {
+              const isClaimed = item.status === 'claimed';
+              const isUnlocked = item.status === 'unlocked';
+              return (
+                <View key={idx} style={styles.streakItem}>
+                  <View style={[styles.streakToken, (isClaimed || isUnlocked) && styles.streakTokenActive]}>
+                    <MaterialCommunityIcons 
+                      name={isClaimed ? 'check-decagram' : idx === 6 ? 'gift' : 'star'} 
+                      size={16} 
+                      color={isClaimed || isUnlocked ? premiumColors.goldLight : 'rgba(255,255,255,0.2)'} 
+                    />
+                  </View>
+                  <Text style={[styles.streakDayText, (isClaimed || isUnlocked) && styles.streakDayTextActive]}>
+                    Day {item.day}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+
+      {/* Yield Performance Monitor */}
+      <View style={styles.yieldContainer}>
+        <View style={styles.yieldCard}>
+          <View style={styles.yieldHeader}>
+            <Text style={styles.yieldTitle}>YIELD PERFORMANCE</Text>
+            <View style={styles.yieldTotalWrap}>
+              <Text style={styles.yieldTotalValue}>{weeklyTotal} FLOKI</Text>
+              <Text style={styles.yieldTotalLabel}>TOTAL WEEKLY YIELD</Text>
+            </View>
+          </View>
+
+          <View style={styles.graphContainer}>
+            <View style={[styles.gridLine, { bottom: '25%' }]} />
+            <View style={[styles.gridLine, { bottom: '50%' }]} />
+            <View style={[styles.gridLine, { bottom: '75%' }]} />
+            
+            {(realYield.length > 0 ? realYield : Array.from({ length: 7 }).map((_, i) => ({ day: '...', value: 0.1, active: false }))).map((item, idx) => (
+              <View key={idx} style={styles.graphBarWrap}>
+                <View 
+                  style={[
+                    styles.graphBar, 
+                    { height: `${Math.max(0.05, item.value) * 100}%` },
+                    item.active && styles.graphBarActive
+                  ]} 
+                />
+                <Text style={[styles.graphLabel, item.active && styles.graphLabelActive]}>
+                  {item.day}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
     </View>
   );
 };

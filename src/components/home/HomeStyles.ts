@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   // Root styles
   safeArea: {
     flex: 1,
-    backgroundColor: premiumColors.ink,
+    backgroundColor: 'transparent',
     paddingTop: androidTopInset,
   },
   screenRoot: {
@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
   ctaRow: {
     flexDirection: 'row',
     gap: spacing.xl,
-    
+
   },
   goldCard: {
     flex: 1,
@@ -163,17 +163,17 @@ export const styles = StyleSheet.create({
   },
   coinField: {
     width: '100%',
-    height: 320,
+    height: 260,
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
   },
   orbitalRing: {
     position: 'absolute',
-    width: 251,
-    height: 251,
-    borderRadius: 146,
-    borderWidth: 2,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    borderWidth: 1.5,
     borderColor: colors.overlay.sunFaint,
     alignItems: 'center',
     justifyContent: 'center',
@@ -242,7 +242,7 @@ export const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   timerWrap: {
-    marginTop: spacing.base,
+    marginTop: spacing.xl,
     marginBottom: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -278,7 +278,163 @@ export const styles = StyleSheet.create({
     letterSpacing: letterSpacing.snug,
   },
 
-  // Floating Elements
+  // Yield Performance Styles
+  yieldContainer: {
+    width: '100%',
+    marginTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+  },
+  yieldCard: {
+    backgroundColor: 'rgba(15, 15, 15, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 215, 0, 0.15)',
+    borderRadius: radii.xl,
+    padding: spacing.xl3,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  yieldHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: spacing.xl2,
+  },
+  yieldTitle: {
+    fontSize: 12,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    letterSpacing: 0.8,
+  },
+  yieldTotalWrap: {
+    alignItems: 'flex-end',
+  },
+  yieldTotalValue: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.extrabold,
+    color: premiumColors.goldLight,
+  },
+  yieldTotalLabel: {
+    fontSize: 8,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    marginTop: 2,
+  },
+  graphContainer: {
+    height: 80,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingTop: spacing.base,
+  },
+  graphBarWrap: {
+    alignItems: 'center',
+    flex: 1,
+    height: '100%',
+    justifyContent: 'flex-end',
+  },
+  graphBar: {
+    width: 6,
+    borderRadius: radii.pill,
+    backgroundColor: premiumColors.goldMuted,
+    minHeight: 4,
+  },
+  graphBarActive: {
+    backgroundColor: premiumColors.goldLight,
+    shadowColor: premiumColors.gold,
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+  graphLabel: {
+    fontSize: 8,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    marginTop: spacing.base,
+  },
+  graphLabelActive: {
+    color: premiumColors.goldLight,
+  },
+  gridLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+  },
+
+  // Streak Calendar Styles
+  streakContainer: {
+    width: '100%',
+    marginTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+  },
+  streakCard: {
+    backgroundColor: 'rgba(20, 20, 20, 0.7)',
+    borderRadius: radii.xl,
+    padding: spacing.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  streakTitleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  streakTitle: {
+    fontSize: 10,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    letterSpacing: 1,
+  },
+  megaBadge: {
+    backgroundColor: premiumColors.goldMuted,
+    paddingHorizontal: spacing.base,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: premiumColors.goldLight,
+  },
+  megaBadgeText: {
+    fontSize: 8,
+    fontWeight: fontWeight.extrabold,
+    color: premiumColors.goldLight,
+  },
+  streakRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  streakToken: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#2A2A2A', // Stone color
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  streakTokenActive: {
+    backgroundColor: premiumColors.goldMuted,
+    borderColor: premiumColors.goldLight,
+    shadowColor: premiumColors.gold,
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  streakDayText: {
+    fontSize: 8,
+    fontWeight: fontWeight.bold,
+    color: premiumColors.textMuted,
+    marginTop: 4,
+  },
+  streakDayTextActive: {
+    color: premiumColors.goldLight,
+  },
+  streakItem: {
+    alignItems: 'center',
+  },
   floatingCoin: {
     position: 'absolute',
     borderRadius: 20,
@@ -735,43 +891,11 @@ export const styles = StyleSheet.create({
   startCoinPress: {
     zIndex: 2,
   },
-  floatingCoinA: {
-    width: 67,
-    height: 42,
-    top: 34,
-    left: 102,
+  orbitalCoin: {
+    width: 54,
+    height: 48,
     position: 'absolute',
-    transform: [{ rotate: '-28deg' }],
-  },
-  floatingCoinB: {
-    width: 50,
-    height: 42,
-    top: 92,
-    right: 40,
-    position: 'absolute',
-  },
-  floatingCoinC: {
-    width: 46,
-    height: 38,
-    bottom: 72,
-    left: 66,
-    position: 'absolute',
-    transform: [{ rotate: '18deg' }],
-  },
-  floatingCoinD: {
-    width: 56,
-    height: 44,
-    bottom: 80,
-    right: 53,
-    position: 'absolute',
-    transform: [{ rotate: '-26deg' }],
-  },
-  floatingCoinE: {
-    width: 35,
-    height: 38,
-    bottom: 170,
-    left: 42,
-    position: 'absolute',
+    zIndex: 1,
   },
   premiumGoldButtonBase: {
     position: 'absolute',

@@ -6,7 +6,7 @@ import { PremiumBackdrop } from '../common/PremiumScreenBackground';
  * with the stone texture and ambient glow as per the new design.
  */
 const DecorativeFrame: React.FC = () => {
-  return <PremiumBackdrop variant="home" />;
+  return <PremiumBackdrop variant="home" showFloatingElements={true} />;
 };
 
 export default DecorativeFrame;

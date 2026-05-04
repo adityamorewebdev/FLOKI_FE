@@ -48,6 +48,7 @@ const HomeScreen: React.FC = () => {
   const [flowSpeedOpen, setFlowSpeedOpen] = useState(false);
   const [selectedTimer, setSelectedTimer] = useState<MiningTimerOption | null>(null);
   const [miningClaimed, setMiningClaimed] = useState<{ amount: string } | null>(null);
+  const [dailyRefreshTrigger, setDailyRefreshTrigger] = useState(0);
 
   /* ---------- tick logic ---------- */
 
@@ -226,6 +227,21 @@ const HomeScreen: React.FC = () => {
     }
   }, [busy, stopTick, showAd]);
 
+  const handleClaimDaily = useCallback(async (dayNumber: number) => {
+    if (busy) return;
+    try {
+      setBusy(true);
+      const { adId } = await showRewardedAd();
+      const { claimDailyReward } = await import('../../services/dailyRewardService');
+      await claimDailyReward(dayNumber, { adWatched: true, adId });
+      Alert.alert('Daily Reward', `Day ${dayNumber} reward claimed successfully!`);
+    } catch (err: any) {
+      Alert.alert('Daily Reward', err?.message || 'Could not claim daily reward.');
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, showRewardedAd]);
+
 
   const isClaimable = !!session && (session.isClaimable || remaining === 0);
 
@@ -250,6 +266,9 @@ const HomeScreen: React.FC = () => {
               canUpgrade={!!session && rewardStatus === 'mining'}
             />
 
+            <AdMobBanner />
+            <View style={{ height: 15 }} />
+
             <MiningHero
               session={session}
               coins={coins}
@@ -259,12 +278,9 @@ const HomeScreen: React.FC = () => {
               isClaimable={isClaimable}
               onStart={handleStart}
               onClaim={handleClaim}
+              onClaimDaily={handleClaimDaily}
+              refreshTrigger={dailyRefreshTrigger}
             />
-
-            {/* <StatsGrid rewardStatus={rewardStatus} /> */}
-
-            <AdMobBanner />
-
           </View>
         </ScrollView>
 

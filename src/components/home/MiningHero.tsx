@@ -33,6 +33,8 @@ type Props = {
   isClaimable: boolean;
   onStart: () => void;
   onClaim: () => void;
+  onClaimDaily?: (day: number) => void;
+  refreshTrigger?: number;
 };
 
 const MiningHero: React.FC<Props> = ({
@@ -44,6 +46,8 @@ const MiningHero: React.FC<Props> = ({
   isClaimable,
   onStart,
   onClaim,
+  onClaimDaily,
+  refreshTrigger = 0,
 }) => {
   const startScale = useRef(new Animated.Value(1)).current;
   const timerScale = useRef(new Animated.Value(1)).current;
@@ -112,7 +116,7 @@ const MiningHero: React.FC<Props> = ({
 
     loadRealData();
     return () => { mounted = false; };
-  }, [session, coins]);
+  }, [session?.sessionId, refreshTrigger]);
 
   // Idle coin pulse
   useEffect(() => {
@@ -256,7 +260,16 @@ const MiningHero: React.FC<Props> = ({
               const isClaimed = item.status === 'claimed';
               const isUnlocked = item.status === 'unlocked';
               return (
-                <View key={idx} style={styles.streakItem}>
+                <Pressable
+                  key={idx}
+                  style={styles.streakItem}
+                  onPress={() => {
+                    if (isUnlocked && onClaimDaily) {
+                      onClaimDaily(item.day);
+                    }
+                  }}
+                  disabled={!isUnlocked || busy}
+                >
                   <View style={[styles.streakToken, (isClaimed || isUnlocked) && styles.streakTokenActive]}>
                     <MaterialCommunityIcons 
                       name={isClaimed ? 'check-decagram' : idx === 6 ? 'gift' : 'star'} 
@@ -267,7 +280,7 @@ const MiningHero: React.FC<Props> = ({
                   <Text style={[styles.streakDayText, (isClaimed || isUnlocked) && styles.streakDayTextActive]}>
                     Day {item.day}
                   </Text>
-                </View>
+                </Pressable>
               );
             })}
           </View>

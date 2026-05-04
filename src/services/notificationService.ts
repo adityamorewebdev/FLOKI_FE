@@ -7,6 +7,9 @@ import notifee, { AndroidImportance } from '@notifee/react-native';
 import { API_ENDPOINTS } from '../utils/constants';
 import { NotificationItem } from '../types/authTypes';
 import { syncPushToken } from './authService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const NOTIFICATIONS_STORAGE_KEY = '@floki_notifications';
 
 type ForegroundNotificationListener = (notification: NotificationItem) => void;
 
@@ -60,6 +63,20 @@ const normalizeRemoteNotification = (
 
 const publishForegroundNotification = (notification: NotificationItem) => {
   listeners.forEach((listener) => listener(notification));
+};
+
+const saveNotificationLocally = async (notification: NotificationItem) => {
+  try {
+    const existing = await AsyncStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    const notifications: NotificationItem[] = existing ? JSON.parse(existing) : [];
+    notifications.unshift(notification);
+    await AsyncStorage.setItem(
+      NOTIFICATIONS_STORAGE_KEY,
+      JSON.stringify(notifications.slice(0, 100)),
+    );
+  } catch (error) {
+    console.error('Failed to save notification locally', error);
+  }
 };
 
 const displayForegroundNotification = async (notification: NotificationItem) => {
@@ -124,6 +141,7 @@ export const initializeNotifications = async (): Promise<() => void> => {
 
   const foregroundUnsubscribe = messaging().onMessage(async (message) => {
     const notification = normalizeRemoteNotification(message);
+    await saveNotificationLocally(notification);
     await displayForegroundNotification(notification);
     publishForegroundNotification(notification);
   });
@@ -145,46 +163,30 @@ export const initializeNotifications = async (): Promise<() => void> => {
 };
 
 export const handleBackgroundRemoteMessage = async (
-  _message: FirebaseMessagingTypes.RemoteMessage,
+  message: FirebaseMessagingTypes.RemoteMessage,
 ) => {
   await createAndroidChannel();
-};
-
-const request = async <T>(
-  url: string,
-  method: 'GET' | 'POST',
-): Promise<T> => {
-  const user = auth().currentUser;
-  if (!user) {
-    throw new Error('Not authenticated');
-  }
-
-  const token = await user.getIdToken(true);
-  const response = await fetch(url, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    ...(method === 'POST' ? { body: JSON.stringify({ idToken: token }) } : {}),
-  });
-
-  const data = await response.json();
-  if (!response.ok || data?.success === false) {
-    throw new Error(data?.message || 'Notification request failed.');
-  }
-
-  return data as T;
+  const notification = normalizeRemoteNotification(message);
+  await saveNotificationLocally(notification);
 };
 
 export const fetchNotifications = async (): Promise<NotificationItem[]> => {
-  const data = await request<{ success: boolean; notifications: NotificationItem[] }>(
-    API_ENDPOINTS.NOTIFICATIONS,
-    'GET',
-  );
-  return data.notifications || [];
+  try {
+    const existing = await AsyncStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    return existing ? JSON.parse(existing) : [];
+  } catch {
+    return [];
+  }
 };
 
 export const markNotificationsRead = async (): Promise<void> => {
-  await request(API_ENDPOINTS.NOTIFICATIONS_READ_ALL, 'POST');
+  try {
+    const existing = await AsyncStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    if (!existing) return;
+    const notifications: NotificationItem[] = JSON.parse(existing);
+    const updated = notifications.map((n) => ({ ...n, isRead: true }));
+    await AsyncStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // best effort
+  }
 };

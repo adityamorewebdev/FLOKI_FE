@@ -153,10 +153,10 @@ const RewardsScreen = () => {
   );
 
   const getDayAmount = (dayIndex: number) => {
-    if (!rewardData) return '0.0000000000';
+    if (!rewardData || !rewardData.coinPrice) return '0.00';
     const multiplier = rewardData.multipliers[dayIndex] || 0;
-    const value = multiplier * rewardData.coinPrice;
-    return value.toFixed(10);
+    const value = multiplier / rewardData.coinPrice;
+    return value.toFixed(2);
   };
 
   const handleClaim = async (day: number) => {

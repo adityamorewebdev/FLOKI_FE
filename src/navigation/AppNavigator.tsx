@@ -45,7 +45,7 @@ import BannedScreen from '../screens/Auth/BannedScreen';
 import BottomNav from './BottomNav';
 import ScreenBackground from '../components/common/ScreenBackground';
 import TermsConfirmationModal from '../components/common/TermsConfirmationModal';
-import ForegroundNotificationBanner from '../components/common/ForegroundNotificationBanner';
+
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -236,7 +236,7 @@ const AppNavigator: React.FC = () => {
             }}
           />
         )}
-        <ForegroundNotificationBanner />
+
         <TermsConfirmationModal
           visible={mustConfirmTerms}
           terms={appSettings?.terms || null}

@@ -15,6 +15,7 @@ import TermsMenuContent from './sections/TermsMenuContent';
 import TransactionHistoryMenuContent from './sections/TransactionHistoryMenuContent';
 import LeaderDashboardMenuContent from './sections/LeaderDashboardMenuContent';
 import ReferralMenuContent from './sections/ReferralMenuContent';
+import OtherAppsMenuContent from './sections/OtherAppsMenuContent';
 
 type Props = {
   section: MenuInfoSection;
@@ -22,6 +23,7 @@ type Props = {
   faqItems?: AppSettingFaqItem[];
   terms?: AppSettings['terms'] | null;
   about?: AppSettings['about'] | null;
+  otherApps?: AppSettings['otherApps'] | null;
 };
 
 const MenuInfoContent: React.FC<Props> = ({
@@ -30,6 +32,7 @@ const MenuInfoContent: React.FC<Props> = ({
   faqItems,
   terms,
   about,
+  otherApps,
 }) => {
   const renderSection = () => {
     switch (section) {
@@ -51,6 +54,8 @@ const MenuInfoContent: React.FC<Props> = ({
         return <LeaderDashboardMenuContent onClose={onClose} />;
       case 'referral':
         return <ReferralMenuContent onClose={onClose} />;
+      case 'otherApps':
+        return <OtherAppsMenuContent onClose={onClose} otherApps={otherApps} />;
     }
   };
 

@@ -41,6 +41,7 @@ const MENU_ITEMS: MenuItem[] = [
   { key: 'faq', label: 'FAQ', icon: 'book-open-page-variant-outline' },
   { key: 'terms', label: 'Terms & Conditions', icon: 'file-document-outline' },
   { key: 'about', label: 'About Us', icon: 'information-outline' },
+  { key: 'otherApps', label: 'Other Apps', icon: 'apps' },
   { key: 'connectUs', label: 'Connect Us', icon: 'share-variant-outline' },
   { key: 'delete', label: 'Delete', icon: 'trash-can-outline' },
   { key: 'logout', label: 'Logout', icon: 'logout' },

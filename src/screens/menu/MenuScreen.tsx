@@ -44,6 +44,7 @@ const MenuScreen: React.FC<Props> = ({ navigation, route }) => {
             faqItems={appSettings?.faqItems}
             terms={appSettings?.terms}
             about={appSettings?.about}
+            otherApps={appSettings?.otherApps}
           />
         </View>
       </SafeAreaView>

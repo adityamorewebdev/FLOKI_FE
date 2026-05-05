@@ -7,6 +7,8 @@ import { styles } from './MenuInfoContent.styles';
 type Props = {
   icon: string;
   chips?: string[];
+  iconSize?: number;
+  compact?: boolean;
 };
 
 const CHIP_STYLES = [
@@ -16,17 +18,22 @@ const CHIP_STYLES = [
   styles.chipBottom,
 ];
 
-const MenuInfoHero: React.FC<Props> = ({ icon, chips = [] }) => (
-  <View style={styles.heroWrap}>
+const MenuInfoHero: React.FC<Props> = ({
+  icon,
+  chips = [],
+  iconSize = 42,
+  compact = false,
+}) => (
+  <View style={[styles.heroWrap, compact && styles.compactHeroWrap]}>
     {chips.map((chip, index) => (
       <View key={chip} style={[styles.chip, CHIP_STYLES[index]]}>
         <Text style={styles.chipText}>{chip}</Text>
       </View>
     ))}
-    <View style={styles.iconCore}>
+    <View style={[styles.iconCore, compact && styles.compactIconCore]}>
       <MaterialCommunityIcons
         name={icon}
-        size={42}
+        size={iconSize}
         color={colors.text.onGold}
       />
     </View>

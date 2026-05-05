@@ -21,6 +21,20 @@ export interface AppSettingAboutItem {
   body: string;
 }
 
+export interface AppSettingOtherApp {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  link: string;
+  icon: string;
+  gradient: string[];
+  accentColor: string;
+  badge: string;
+  comingSoon: boolean;
+  isActive: boolean;
+}
+
 export interface AppSettings {
   faqItems: AppSettingFaqItem[];
   terms: {
@@ -41,6 +55,7 @@ export interface AppSettings {
     interstitialId: string;
     rewardedId: string;
   };
+  otherApps?: AppSettingOtherApp[];
 }
 
 // Form state for registration

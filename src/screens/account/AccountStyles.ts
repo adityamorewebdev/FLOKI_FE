@@ -69,7 +69,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
-    paddingTop: 0,
+    paddingTop: spacing.xl3,
     paddingBottom: 120,
   },
 

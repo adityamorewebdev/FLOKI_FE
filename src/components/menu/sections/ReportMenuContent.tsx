@@ -2,6 +2,7 @@ import auth from '@react-native-firebase/auth';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -9,6 +10,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import {
+  launchImageLibrary,
+  type Asset as ImageAsset,
+} from 'react-native-image-picker';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors, premiumColors } from '../../../theme';
 import { validateEmail } from '../../../utils/validators';
@@ -21,6 +26,7 @@ import {
   fetchReportDetails,
   submitReport,
   type ReportDetails,
+  type ReportImage,
   type ReportListItem,
 } from '../../../services/reportService';
 
@@ -55,6 +61,7 @@ const getStatusLabel = (status: ReportListItem['status'] | ReportDetails['status
   status === 'resolved' ? 'Resolved' : 'Pending';
 
 const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
+  const [selectedImages, setSelectedImages] = useState<ImageAsset[]>([]);
   const currentEmail = auth().currentUser?.email?.toLowerCase().trim() || '';
   const [activeTab, setActiveTab] = useState<ReportTab>('issue');
   const [description, setDescription] = useState('');
@@ -154,8 +161,18 @@ const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
 
     try {
       setSubmitting(true);
-      await submitReport(description);
+      await submitReport(
+        description,
+        selectedImages
+          .filter(image => Boolean(image.uri))
+          .map(image => ({
+            uri: image.uri!,
+            type: image.type,
+            fileName: image.fileName,
+          })),
+      );
       setDescription('');
+      setSelectedImages([]);
       setTouched({ description: false });
       setSubmitMessage('Report submitted successfully.');
       await loadReports();
@@ -171,6 +188,79 @@ const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
     setSelectedReportId(null);
     setSelectedReport(null);
     setDetailError(null);
+  };
+
+  const handlePickImages = async () => {
+    if (submitting) {
+      return;
+    }
+
+    try {
+      const remainingSlots = Math.max(0, 3 - selectedImages.length);
+      if (remainingSlots === 0) {
+        setSubmitError('You can attach up to 3 images per report.');
+        return;
+      }
+
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        selectionLimit: remainingSlots,
+        includeBase64: false,
+        quality: 0.8,
+      });
+
+      if (result.didCancel) {
+        return;
+      }
+
+      if (result.errorMessage) {
+        setSubmitError(result.errorMessage);
+        return;
+      }
+
+      const nextAssets = (result.assets || []).filter(asset => Boolean(asset.uri));
+      if (nextAssets.length === 0) {
+        return;
+      }
+
+      setSubmitError(null);
+      setSelectedImages(prev => [...prev, ...nextAssets].slice(0, 3));
+    } catch (error: any) {
+      setSubmitError(error?.message || 'Could not select images.');
+    }
+  };
+
+  const handleRemoveImage = (targetUri?: string) => {
+    if (!targetUri) {
+      return;
+    }
+    setSelectedImages(prev => prev.filter(image => image.uri !== targetUri));
+  };
+
+  const renderReportImages = (images: ReportImage[]) => {
+    if (!images.length) {
+      return null;
+    }
+
+    return (
+      <View style={styles.reportDetailMetaBlock}>
+        <Text style={styles.reportDetailMetaLabel}>Attachments</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.reportImageRow}
+        >
+          {images.map((image) => (
+            <Image
+              key={image.publicId}
+              source={{ uri: image.secureUrl }}
+              style={styles.reportImagePreview}
+              resizeMode="cover"
+            />
+          ))}
+        </ScrollView>
+      </View>
+    );
   };
 
   return (
@@ -280,6 +370,56 @@ const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
                 <Text style={styles.errorText}>{descriptionError}</Text>
               )}
             </View>
+
+            <View style={styles.field}>
+              <View style={styles.reportAttachmentsHeader}>
+                <Text style={styles.fieldLabel}>Attachments</Text>
+                <Text style={styles.reportAttachmentsCount}>
+                  {selectedImages.length}/3
+                </Text>
+              </View>
+
+              <Pressable
+                style={styles.reportAttachButton}
+                onPress={handlePickImages}
+                disabled={submitting || selectedImages.length >= 3}
+              >
+                <MaterialCommunityIcons
+                  name="image-plus"
+                  size={20}
+                  color={premiumColors.goldLight}
+                />
+                <Text style={styles.reportAttachButtonText}>Add Images</Text>
+              </Pressable>
+
+              {selectedImages.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.reportImageRow}
+                >
+                  {selectedImages.map((image, index) => (
+                    <View key={`${image.uri}-${index}`} style={styles.reportImageCard}>
+                      <Image
+                        source={{ uri: image.uri }}
+                        style={styles.reportImagePreview}
+                        resizeMode="cover"
+                      />
+                      <Pressable
+                        style={styles.reportImageRemoveBtn}
+                        onPress={() => handleRemoveImage(image.uri)}
+                      >
+                        <Text style={styles.reportImageRemoveTxt}>×</Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                </ScrollView>
+              ) : (
+                <Text style={styles.reportAttachmentHint}>
+                  Add up to 3 screenshots or photos to help explain the issue.
+                </Text>
+              )}
+            </View>
           </View>
 
           {submitError ? (
@@ -355,6 +495,12 @@ const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
                   </View>
 
                   <Text style={styles.reportCardDescription}>{report.preview}</Text>
+
+                  {report.images?.length ? (
+                    <Text style={styles.reportAttachmentMeta}>
+                      {report.images.length} attachment{report.images.length === 1 ? '' : 's'}
+                    </Text>
+                  ) : null}
 
                   <View style={styles.reportCardMetaRow}>
                     <MaterialCommunityIcons
@@ -456,6 +602,8 @@ const ReportMenuContent: React.FC<Props> = ({ onClose, embedded = false }) => {
                       </Text>
                     </View>
                   </View>
+
+                  {renderReportImages(selectedReport.images || [])}
 
                   {selectedReport.status === 'resolved' ? (
                     <View style={styles.reportDetailMetaBlock}>

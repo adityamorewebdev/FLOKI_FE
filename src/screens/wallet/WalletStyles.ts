@@ -11,7 +11,7 @@ export const WalletStyles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.xl6,
-    paddingTop: 0,
+    paddingTop: spacing.xl3,
     paddingBottom: 140,
   },
   section: {

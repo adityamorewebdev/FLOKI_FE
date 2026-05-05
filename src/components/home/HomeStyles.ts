@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   contentLayer: {
     flex: 1,
     paddingHorizontal: spacing.xl2,
-    paddingTop: spacing.xl2,
+    paddingTop: spacing.xl3,
     zIndex: 2,
   },
   scrollContent: {

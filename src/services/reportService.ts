@@ -4,11 +4,30 @@ import { getFreshFirebaseIdToken } from './firebase';
 
 export type ReportStatus = 'pending' | 'resolved';
 
+export type ReportImage = {
+  publicId: string;
+  secureUrl: string;
+  resourceType: string;
+  format: string;
+  bytes: number;
+  width: number;
+  height: number;
+  originalName: string;
+  uploadedAt: string | null;
+};
+
+export type ReportUploadAsset = {
+  uri: string;
+  type?: string;
+  fileName?: string;
+};
+
 export type ReportListItem = {
   id: string;
   sequenceNumber: number;
   email: string;
   description: string;
+  images: ReportImage[];
   status: ReportStatus;
   createdAt: string | null;
   resolutionMessage: string;
@@ -18,6 +37,7 @@ export type ReportDetails = {
   id: string;
   email: string;
   description: string;
+  images: ReportImage[];
   status: ReportStatus;
   createdAt: string | null;
   updatedAt: string | null;
@@ -33,15 +53,40 @@ const getAuthToken = async (): Promise<string> => {
   return getFreshFirebaseIdToken(user);
 };
 
-export const submitReport = async (description: string): Promise<ReportDetails> => {
+export const submitReport = async (
+  description: string,
+  images: ReportUploadAsset[] = [],
+): Promise<ReportDetails> => {
   const token = await getAuthToken();
+  const hasImages = images.length > 0;
+  let body: FormData | string;
+
+  if (hasImages) {
+    const formData = new FormData();
+    formData.append('description', description);
+    images.forEach((image, index) => {
+      formData.append('images', {
+        uri: image.uri,
+        type: image.type || 'image/jpeg',
+        name: image.fileName || `report-image-${index + 1}.jpg`,
+      } as any);
+    });
+    body = formData;
+  } else {
+    body = JSON.stringify({ description });
+  }
+
   const response = await fetch(API_ENDPOINTS.REPORTS, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ description }),
+    headers: hasImages
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+    body: body as any,
   });
 
   const data = await response.json();

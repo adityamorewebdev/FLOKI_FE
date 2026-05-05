@@ -39,7 +39,8 @@ type Props = {
 
 const MiningHero: React.FC<Props> = ({
   session,
-  coins,
+  // coins is currently unused in this component (lint fix)
+  coins: _coins,
   remaining,
   loading,
   busy,
@@ -56,6 +57,14 @@ const MiningHero: React.FC<Props> = ({
   const [realYield, setRealYield] = React.useState<{ day: string; value: number; active: boolean }[]>([]);
   const [weeklyTotal, setWeeklyTotal] = React.useState('0.00');
 
+  const toLocalDateStr = (d: Date) => {
+    // Use local date parts to avoid UTC shifting (important for correct weekday bucketing)
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
   // Load Real-time Data
   useEffect(() => {
     let mounted = true;
@@ -69,44 +78,55 @@ const MiningHero: React.FC<Props> = ({
         const history = await fetchTransactionHistory();
         if (!mounted) return;
 
-        // Group last 7 days
+        // Group the current calendar week: Sunday -> Saturday
         const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-        const todayIdx = new Date().getDay();
-        const last7Days = [];
-        
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
-          const dateStr = d.toISOString().split('T')[0];
+
+        const today = new Date();
+        const sundayStart = new Date(today);
+        sundayStart.setHours(0, 0, 0, 0);
+        sundayStart.setDate(today.getDate() - today.getDay()); // most recent Sunday
+
+        const weekDays: Array<{ day: string; value: number; active: boolean; date: string }> = [];
+
+        for (let offset = 0; offset < 7; offset++) {
+          const d = new Date(sundayStart);
+          d.setDate(sundayStart.getDate() + offset);
+
+          const dateStr = toLocalDateStr(d);
           const dayName = days[d.getDay()];
-          
+
           const dayTotal = history
             .filter(t => t.createdDate.startsWith(dateStr))
             .reduce((sum, t) => sum + (t.reward || 0), 0);
-          
-          last7Days.push({
+
+          weekDays.push({
             day: dayName,
             value: dayTotal,
-            active: d.getDay() === todayIdx,
-            date: dateStr
+            active: d.toDateString() === today.toDateString(),
+            date: dateStr,
           });
         }
 
         // Normalize values for graph (max height)
-        const maxVal = Math.max(...last7Days.map(d => d.value), 0.1);
-        const normalized = last7Days.map(d => ({
+        const maxVal = Math.max(...weekDays.map(d => d.value), 0.1);
+        const normalized = weekDays.map(d => ({
           ...d,
-          value: d.value / maxVal
+          value: d.value / maxVal,
         }));
 
         setRealYield(normalized);
-        
-        // Weekly Total Calculation
-        const weekAgo = new Date();
-        weekAgo.setDate(weekAgo.getDate() - 7);
+
+        // Weekly Total Calculation (Sunday -> Saturday window)
+        const saturdayEndExclusive = new Date(sundayStart);
+        saturdayEndExclusive.setDate(sundayStart.getDate() + 7);
+
         const total = history
-          .filter(t => new Date(t.createdDate) >= weekAgo)
+          .filter(t => {
+            const dt = new Date(t.createdDate);
+            return dt >= sundayStart && dt < saturdayEndExclusive;
+          })
           .reduce((sum, t) => sum + (t.reward || 0), 0);
+
         setWeeklyTotal(total.toFixed(2));
 
       } catch (e) {
@@ -303,7 +323,7 @@ const MiningHero: React.FC<Props> = ({
             <View style={[styles.gridLine, { bottom: '50%' }]} />
             <View style={[styles.gridLine, { bottom: '75%' }]} />
             
-            {(realYield.length > 0 ? realYield : Array.from({ length: 7 }).map((_, i) => ({ day: '...', value: 0.1, active: false }))).map((item, idx) => (
+      {(realYield.length > 0 ? realYield : Array.from({ length: 7 }).map(() => ({ day: '...', value: 0.1, active: false }))).map((item, idx) => (
               <View key={idx} style={styles.graphBarWrap}>
                 <View 
                   style={[

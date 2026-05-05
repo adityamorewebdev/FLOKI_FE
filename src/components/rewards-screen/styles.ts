@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { colors, palette, premiumColors } from '../../theme';
+import { colors, palette, premiumColors, spacing } from '../../theme';
 
 const { width } = Dimensions.get('window');
 const CARD_GAP = 16;
@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: 0,
+    paddingTop: spacing.xl3,
     paddingBottom: 170,
     paddingHorizontal: 16,
   },

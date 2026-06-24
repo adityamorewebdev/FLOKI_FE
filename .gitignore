@@ -80,3 +80,6 @@ yarn-error.log
 # environment variables
 .env
 .env.local
+
+# Firebase config (contains API keys / secrets) - use google-services.example.json as template
+android/app/google-services.json
